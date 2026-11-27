@@ -1,0 +1,50 @@
+import {
+  SlashCommandBuilder,
+  type ChatInputCommandInteraction,
+} from 'discord.js';
+import type { TripService } from '../../trip/tripService.js';
+
+export const data = new SlashCommandBuilder()
+  .setName('newtrip')
+  .setDescription('Start a new group trip')
+  .addStringOption(opt =>
+    opt.setName('destination')
+      .setDescription('Destination code or name (e.g. TYO or LAX)')
+      .setRequired(true),
+  )
+  .addStringOption(opt =>
+    opt.setName('dates')
+      .setDescription('Rough date range (e.g. "Dec 18–31")')
+      .setRequired(false),
+  )
+  .addStringOption(opt =>
+    opt.setName('deadline')
+      .setDescription('Intake deadline (e.g. "Dec 2, 10pm ET"). Leave blank for none.')
+      .setRequired(false),
+  );
+
+export async function execute(
+  interaction: ChatInputCommandInteraction,
+  tripService: TripService,
+): Promise<void> {
+  if (!interaction.guildId || !interaction.channelId) {
+    await interaction.reply({ content: 'This command must be used in a server channel.', ephemeral: true });
+    return;
+  }
+
+  const destination = interaction.options.getString('destination', true).toUpperCase();
+  const roughDates  = interaction.options.getString('dates')    ?? null;
+  const deadlineStr = interaction.options.getString('deadline') ?? null;
+
+  await interaction.deferReply();
+
+  await tripService.createTrip({
+    guildId:      interaction.guildId,
+    channelId:    interaction.channelId,
+    organiserId:  interaction.user.id,
+    destination,
+    roughDates,
+    deadlineStr,
+    interaction,
+  });
+}

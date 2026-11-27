@@ -1,0 +1,159 @@
+/**
+ * src/index.ts — entry point
+ *
+ * Loads env, initialises DB, creates the Discord client, registers commands,
+ * wires all event handlers, then logs in.
+ */
+
+import { REST, Routes, Events, type Interaction, type Message } from 'discord.js';
+
+import { initDb } from './db/database.js';
+import { getTripsNeedingSchedule } from './db/queries/trips.js';
+import { createClient } from './bot/client.js';
+import { TripServiceImpl } from './trip/tripService.js';
+import { Scheduler } from './scheduler/scheduler.js';
+import { createLLM } from './ai/ollama.js';
+
+import * as newtripCmd  from './bot/commands/newtrip.js';
+import * as statusCmd   from './bot/commands/status.js';
+import * as forgetmeCmd from './bot/commands/forgetme.js';
+import * as advanceCmd  from './bot/commands/advance.js';
+
+import { handleJoinTrip,  CUSTOM_ID_PREFIX as JOIN_PREFIX  } from './bot/interactions/joinTrip.js';
+import { handleCastVote,  CUSTOM_ID_PREFIX as VOTE_PREFIX  } from './bot/interactions/castVote.js';
+import { handleBookIt,    CUSTOM_ID_PREFIX as BOOK_PREFIX  } from './bot/interactions/bookIt.js';
+import { handleDmMessage } from './bot/dm/intake.js';
+
+// ---------------------------------------------------------------------------
+// Env validation
+// ---------------------------------------------------------------------------
+
+const REQUIRED_ENV = ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'DISCORD_GUILD_ID'] as const;
+for (const key of REQUIRED_ENV) {
+  if (!process.env[key]) {
+    console.error(`Missing required environment variable: ${key}`);
+    process.exit(1);
+  }
+}
+
+const TOKEN    = process.env.DISCORD_TOKEN!;
+const CLIENT_ID = process.env.DISCORD_CLIENT_ID!;
+const GUILD_ID  = process.env.DISCORD_GUILD_ID!;
+
+// ---------------------------------------------------------------------------
+// Initialise services
+// ---------------------------------------------------------------------------
+
+initDb();
+
+const client    = createClient();
+const llm       = createLLM();
+
+// Scheduler callbacks reference tripService; break the circular init by using
+// a late-bound wrapper so the reference is resolved at call time, not at construction.
+const scheduler = new Scheduler({
+  onIntakeDeadline:      (id: number): Promise<void> => tripService.onIntakeDeadline(id),
+  onVoteDeadline:        (id: number): Promise<void> => tripService.onVoteDeadline(id),
+  nudgeIntakeStragglers: (id: number): Promise<void> => tripService.nudgeIntakeStragglers(id),
+});
+
+const tripService: TripServiceImpl = new TripServiceImpl(client, llm, scheduler);
+
+// ---------------------------------------------------------------------------
+// Register slash commands (guild-scoped, idempotent)
+// ---------------------------------------------------------------------------
+
+const commands = [
+  newtripCmd.data.toJSON(),
+  statusCmd.data.toJSON(),
+  forgetmeCmd.data.toJSON(),
+  advanceCmd.data.toJSON(),
+];
+
+const rest = new REST({ version: '10' }).setToken(TOKEN);
+
+async function registerCommands(): Promise<void> {
+  console.log('[Bot] Registering slash commands...');
+  await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: commands });
+  console.log('[Bot] Commands registered.');
+}
+
+// ---------------------------------------------------------------------------
+// Discord event handlers
+// ---------------------------------------------------------------------------
+
+client.once(Events.ClientReady, async (c) => {
+  console.log(`[Bot] Logged in as ${c.user.tag}`);
+  await registerCommands();
+  restoreSchedules();
+});
+
+/**
+ * Re-arm timers for any trips that had a pending deadline before the last
+ * restart.  Deadlines are stored in SQLite, so nothing is lost across
+ * restarts; we just need to re-create the in-memory setTimeout/setInterval.
+ */
+function restoreSchedules(): void {
+  const trips = getTripsNeedingSchedule();
+  let restored = 0;
+  for (const trip of trips) {
+    if (trip.deadline === null) continue;
+    if (trip.status === 'intake') {
+      scheduler.scheduleIntakeDeadline(trip.id, trip.deadline);
+      scheduler.scheduleNudges(trip.id, trip.deadline);
+      restored++;
+    } else if (trip.status === 'voting') {
+      scheduler.scheduleVoteDeadline(trip.id, trip.deadline);
+      restored++;
+    }
+  }
+  if (restored > 0) {
+    console.log(`[Bot] Restored ${restored} pending timer(s) from database.`);
+  }
+}
+
+client.on(Events.InteractionCreate, async (interaction: Interaction) => {
+  try {
+    if (interaction.isChatInputCommand()) {
+      switch (interaction.commandName) {
+        case 'newtrip':  await newtripCmd.execute(interaction,  tripService); break;
+        case 'status':   await statusCmd.execute(interaction,   tripService); break;
+        case 'forgetme': await forgetmeCmd.execute(interaction, tripService); break;
+        case 'advance':  await advanceCmd.execute(interaction,  tripService); break;
+      }
+    } else if (interaction.isButton()) {
+      const id = interaction.customId;
+      if      (id.startsWith(JOIN_PREFIX))  await handleJoinTrip(interaction,  tripService);
+      else if (id.startsWith(VOTE_PREFIX))  await handleCastVote(interaction,  tripService);
+      else if (id.startsWith(BOOK_PREFIX))  await handleBookIt(interaction,    tripService);
+    }
+  } catch (err) {
+    console.error('[Bot] Unhandled interaction error:', err);
+    // Best-effort: tell the user something went wrong
+    if ('reply' in interaction && typeof (interaction as any).reply === 'function') {
+      try {
+        const method = (interaction as any).deferred ? 'editReply' : 'reply';
+        await (interaction as any)[method]({ content: 'Something went wrong. Please try again.', ephemeral: true });
+      } catch {}
+    }
+  }
+});
+
+client.on(Events.MessageCreate, async (message: Message) => {
+  // Only handle DMs
+  if (!message.channel.isDMBased()) return;
+  try {
+    await handleDmMessage(message, tripService);
+  } catch (err) {
+    console.error('[Bot] Unhandled DM error:', err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Login
+// ---------------------------------------------------------------------------
+
+client.login(TOKEN).catch(err => {
+  console.error('[Bot] Login failed:', err);
+  process.exit(1);
+});
