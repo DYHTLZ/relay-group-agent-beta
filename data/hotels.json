@@ -1,0 +1,35 @@
+{
+  "_note": "SAMPLE DATA for the AI Builders Challenge demo. Hotel names are fictional; prices are rough estimates, not quotes.",
+  "destinations": {
+    "TYO": {
+      "name": "Tokyo",
+      "hotels": [
+        {"id": "tyo-01", "name": "Lantern Lane Hostel", "area": "Asakusa", "nightly_usd": 45, "per": "bed", "tags": ["budget", "traditional", "temples"], "max_guests": 1},
+        {"id": "tyo-02", "name": "Sumida Riverside Inn", "area": "Asakusa", "nightly_usd": 120, "per": "room", "tags": ["traditional", "quiet", "river"], "max_guests": 3},
+        {"id": "tyo-03", "name": "Neon Loft Shinjuku", "area": "Shinjuku", "nightly_usd": 160, "per": "room", "tags": ["nightlife", "transit-hub", "food"], "max_guests": 2},
+        {"id": "tyo-04", "name": "Kabuki Corner Apartments", "area": "Shinjuku", "nightly_usd": 290, "per": "apartment", "tags": ["nightlife", "group", "kitchen"], "max_guests": 6},
+        {"id": "tyo-05", "name": "Crossing View Hotel", "area": "Shibuya", "nightly_usd": 210, "per": "room", "tags": ["shopping", "nightlife", "central"], "max_guests": 2},
+        {"id": "tyo-06", "name": "Hachi House", "area": "Shibuya", "nightly_usd": 340, "per": "apartment", "tags": ["group", "shopping", "kitchen"], "max_guests": 5},
+        {"id": "tyo-07", "name": "Akiba Pixel Capsules", "area": "Akihabara", "nightly_usd": 38, "per": "bed", "tags": ["budget", "gaming", "anime"], "max_guests": 1},
+        {"id": "tyo-08", "name": "Ueno Park Lodge", "area": "Ueno", "nightly_usd": 95, "per": "room", "tags": ["budget", "museums", "parks"], "max_guests": 3},
+        {"id": "tyo-09", "name": "Ginza Silver Tower", "area": "Ginza", "nightly_usd": 420, "per": "room", "tags": ["luxury", "shopping", "food"], "max_guests": 2},
+        {"id": "tyo-10", "name": "Shimokita Shared House", "area": "Shimokitazawa", "nightly_usd": 260, "per": "apartment", "tags": ["group", "vintage", "music", "kitchen"], "max_guests": 6}
+      ]
+    },
+    "LAX": {
+      "name": "Los Angeles",
+      "hotels": [
+        {"id": "lax-01", "name": "Boardwalk Bunks", "area": "Venice", "nightly_usd": 55, "per": "bed", "tags": ["budget", "beach", "social"], "max_guests": 1},
+        {"id": "lax-02", "name": "Canal Street Cottage", "area": "Venice", "nightly_usd": 380, "per": "house", "tags": ["group", "beach", "kitchen"], "max_guests": 6},
+        {"id": "lax-03", "name": "Pier Light Motel", "area": "Santa Monica", "nightly_usd": 170, "per": "room", "tags": ["beach", "walkable"], "max_guests": 3},
+        {"id": "lax-04", "name": "Ocean Avenue Suites", "area": "Santa Monica", "nightly_usd": 330, "per": "room", "tags": ["luxury", "beach", "views"], "max_guests": 2},
+        {"id": "lax-05", "name": "Sunset Strip Studios", "area": "West Hollywood", "nightly_usd": 210, "per": "room", "tags": ["nightlife", "music", "food"], "max_guests": 2},
+        {"id": "lax-06", "name": "Hillside Palms House", "area": "Hollywood", "nightly_usd": 310, "per": "house", "tags": ["group", "hiking", "views", "kitchen"], "max_guests": 6},
+        {"id": "lax-07", "name": "Arts District Lofts", "area": "Downtown", "nightly_usd": 190, "per": "apartment", "tags": ["food", "art", "nightlife"], "max_guests": 4},
+        {"id": "lax-08", "name": "Little Tokyo Inn", "area": "Downtown", "nightly_usd": 110, "per": "room", "tags": ["budget", "food", "transit"], "max_guests": 3},
+        {"id": "lax-09", "name": "Silver Lake Bungalow", "area": "Silver Lake", "nightly_usd": 240, "per": "house", "tags": ["group", "coffee", "music", "kitchen"], "max_guests": 5},
+        {"id": "lax-10", "name": "Koreatown Corner Hotel", "area": "Koreatown", "nightly_usd": 125, "per": "room", "tags": ["budget", "food", "nightlife"], "max_guests": 2}
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "SAMPLE DATA for the AI Builders Challenge demo. Rough round-trip economy estimates for late December, not real quotes.",
+  "round_trip_usd": {
+    "TYO": {"SEA": 980, "SFO": 1050, "LAX": 1020, "ORD": 1250, "JFK": 1380, "BOS": 1420, "ATL": 1350, "AUS": 1310},
+    "LAX": {"SEA": 260, "SFO": 180, "ORD": 340, "JFK": 420, "BOS": 450, "ATL": 360, "AUS": 290}
+  },
+  "city_aliases": {
+    "seattle": "SEA", "san francisco": "SFO", "sf": "SFO", "bay area": "SFO", "los angeles": "LAX", "la": "LAX",
+    "chicago": "ORD", "champaign": "ORD", "new york": "JFK", "nyc": "JFK", "boston": "BOS", "atlanta": "ATL", "austin": "AUS"
+  }
+}
