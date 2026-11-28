@@ -142,3 +142,54 @@ export function bestDateWindow(
     return scoreOf(current) < scoreOf(best) ? current : best;
   }, windows[0]);
 }
+
+// ---------------------------------------------------------------------------
+// Choosing the trip dates
+// ---------------------------------------------------------------------------
+
+export interface TripDatesPick {
+  /** First and last day of the trip (inclusive). */
+  range: DateRange;
+  nights: number;
+  /** Days in the range that someone would rather avoid (soft, not hard). */
+  softConflictDays: number;
+}
+
+/**
+ * Pick the trip dates from the windows where nobody is blocked.
+ * Prefers the longest stretch (capped at maxNights), then the fewest days that
+ * someone would rather avoid, then the earliest. Needs at least one night.
+ */
+export function pickTripDates(
+  available: DateRange[],
+  softConflicts: Record<string, number>,
+  maxNights = 7,
+): TripDatesPick | null {
+  let best: TripDatesPick | null = null;
+  for (const w of available) {
+    const days = daysInRange(w);
+    if (days.length < 2) continue;
+    const len = Math.min(days.length, maxNights + 1);
+    for (let i = 0; i + len <= days.length; i++) {
+      const slice = days.slice(i, i + len);
+      const cand: TripDatesPick = {
+        range: [slice[0], slice[len - 1]],
+        nights: len - 1,
+        softConflictDays: slice.filter(d => (softConflicts[d] ?? 0) > 0).length,
+      };
+      if (!best
+          || cand.nights > best.nights
+          || (cand.nights === best.nights && cand.softConflictDays < best.softConflictDays)) {
+        best = cand;
+      }
+    }
+  }
+  return best;
+}
+
+/** "2026-12-19" -> "Sat, Dec 19" */
+export function formatDay(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
+  });
+}

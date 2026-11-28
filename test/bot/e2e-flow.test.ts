@@ -124,7 +124,7 @@ function makeMockScheduler(): Scheduler {
   return {
     scheduleIntakeDeadline: vi.fn(),
     scheduleNudges:         vi.fn(),
-    scheduleVoteDeadline:   vi.fn(),
+    scheduleVoteDeadline:   vi.fn(), scheduleVoteNudge: vi.fn(),
     cancel:                 vi.fn(),
     cancelAllForTrip:       vi.fn(),
   } as unknown as Scheduler;

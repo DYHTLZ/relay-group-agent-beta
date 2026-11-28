@@ -23,7 +23,7 @@ const ANSWER: UnderstandResult = {
 
 function setup(channelSend = vi.fn().mockResolvedValue({ id: 'options-msg' })) {
   const scheduler = {
-    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(),
+    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(), scheduleVoteNudge: vi.fn(),
     cancel: vi.fn(), cancelAllForTrip: vi.fn(),
   } as unknown as Scheduler;
   const llm: LLM = {

@@ -36,7 +36,8 @@ import type { UnderstandResult } from '../ai/schemas.js';
 
 import { scoreHotels, type Hotel } from '../scoring/hotels.js';
 import { estimatePerPerson, budgetLine, type MemberBudget, type FlightData } from '../scoring/budget.js';
-import { commonDateWindows } from '../scoring/dates.js';
+import { commonDateWindows, pickTripDates, formatDay, type TripDatesPick } from '../scoring/dates.js';
+import { parseTripWindow } from '../ai/dateRules.js';
 import type { ScoredHotelOption } from '../ai/prompts.js';
 
 import type { Scheduler } from '../scheduler/scheduler.js';
@@ -144,6 +145,7 @@ export interface TripService {
   onIntakeDeadline(tripId: number): Promise<void>;
   onVoteDeadline(tripId: number): Promise<void>;
   nudgeIntakeStragglers(tripId: number): Promise<void>;
+  nudgeNonVoters(tripId: number): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------
@@ -495,6 +497,7 @@ export class TripServiceImpl implements TripService {
     dbCastVote(trip.id, member.id, optionRank);
     await message.reply(`✅ Vote recorded for Option ${optionRank}!`);
 
+    await this._updateTripCard(trip);
     await this._checkVoteClose(trip);
   }
 
@@ -524,6 +527,7 @@ export class TripServiceImpl implements TripService {
     dbCastVote(tripId, member.id, optionRank);
     await interaction.editReply(`✅ Vote recorded for Option ${optionRank}! (Only you can see this.)`);
 
+    await this._updateTripCard(trip);
     await this._checkVoteClose(trip);
   }
 
@@ -554,6 +558,7 @@ export class TripServiceImpl implements TripService {
         && await this._postOptionsToChannel(trip, options, getMembersForTrip(trip.id));
       if (posted) {
         this._openVoting(trip);
+        await this._updateTripCard(trip);
         await interaction.editReply('Options posted and voting is now open.');
       } else {
         await interaction.editReply("I couldn't post the options in this channel. Check that I can send messages here, then try /advance again.");
@@ -913,7 +918,11 @@ export class TripServiceImpl implements TripService {
     this.scheduler.cancel(`intake:${trip.id}`);
     this.scheduler.cancel(`nudge:${trip.id}`);
 
-    const members  = getMembersForTrip(trip.id);
+    // Plan for members who finished intake (others are left out of scoring, per spec)
+    const allMembers = getMembersForTrip(trip.id);
+    const active     = allMembers.filter(m => !m.withdrawn);
+    const finished   = active.filter(m => m.intake_done);
+    const members    = finished.length > 0 ? finished : active;
     const destinations = (hotelsData as any).destinations as Record<string, { name: string; hotels: Hotel[] }>;
     const destHotels   = destinations[trip.destination]?.hotels ?? [];
     const flights      = flightsData as unknown as FlightData;
@@ -937,8 +946,10 @@ export class TripServiceImpl implements TripService {
       });
     }
 
-    // Determine rough nights from trip dates (default 5 for now)
-    const nights = 5;
+    // Dates that work for everyone, from the trip's date range and each
+    // member's blocked days. Nights come from the chosen dates.
+    const { datePlan, tripWindow } = this._planDates(trip, members);
+    const nights = datePlan?.nights ?? 5;
 
     const scored = scoreHotels(
       destHotels,
@@ -1032,8 +1043,16 @@ export class TripServiceImpl implements TripService {
 
     // Post options to group channel, then open the vote. If the post failed,
     // stay in 'options' so the organiser can retry with /advance.
-    const posted = await this._postOptionsToChannel(trip, finalOptions, members, nothingFits);
-    if (posted) this._openVoting(trip);
+    const dateLine = tripWindow === null ? ''
+      : datePlan
+        ? `📅 **Dates that work for everyone:** ${formatDay(datePlan.range[0])} – ${formatDay(datePlan.range[1])} (${datePlan.nights} night${datePlan.nights === 1 ? '' : 's'})`
+          + (datePlan.softConflictDays > 0 ? `\n_Some of these days aren't ideal for one or more people, but nobody is blocked._` : '')
+        : `📅 **No dates in ${formatDay(tripWindow.start)} – ${formatDay(tripWindow.end)} work for everyone.** Prices below assume ${nights} nights; the organiser may want to widen the dates.`;
+    const posted = await this._postOptionsToChannel(trip, finalOptions, allMembers, nothingFits, dateLine);
+    if (posted) {
+      this._openVoting(trip);
+      await this._updateTripCard(trip);
+    }
 
     // DM each member their personal budget line
     for (const m of members) {
@@ -1058,9 +1077,45 @@ export class TripServiceImpl implements TripService {
     const voteDeadline = Date.now() + VOTE_WINDOW_MS;
     updateTripDeadline(trip.id, voteDeadline);
     this.scheduler.scheduleVoteDeadline(trip.id, voteDeadline);
+    this.scheduler.scheduleVoteNudge(trip.id, voteDeadline - VOTE_WINDOW_MS / 2);
   }
 
-  private async _postOptionsToChannel(trip: Trip, options: OptionInput[], members: any[], nothingFitsEveryone = false): Promise<boolean> {
+  /** Choose trip dates nobody is blocked on, within the organiser's date range. */
+  private _planDates(trip: Trip, members: Array<{ id: number }>): { datePlan: TripDatesPick | null; tripWindow: { start: string; end: string } | null } {
+    const tripWindow = parseTripWindow(trip.rough_dates, new Date().toISOString().slice(0, 10));
+    if (!tripWindow) return { datePlan: null, tripWindow: null };
+    const constraints = members.map(m => {
+      const c = getConstraintsByMemberId(m.id);
+      return {
+        memberId:         m.id,
+        hard_unavailable: c?.hard_unavailable ? JSON.parse(c.hard_unavailable) : [],
+        soft_unavailable: c?.soft_unavailable ? JSON.parse(c.soft_unavailable) : [],
+      };
+    });
+    const { available, softConflicts } = commonDateWindows(constraints, [tripWindow.start, tripWindow.end]);
+    return { datePlan: pickTripDates(available, softConflicts, 7), tripWindow };
+  }
+
+  // ---- nudgeNonVoters (scheduler, halfway through the vote) -----------------
+
+  async nudgeNonVoters(tripId: number): Promise<void> {
+    const trip = getTripById(tripId);
+    if (!trip || trip.status !== 'voting') return;
+    const voted = new Set(getVotesForTrip(tripId).map(v => v.member_id));
+    const hoursLeft = trip.deadline ? Math.max(1, Math.round((trip.deadline - Date.now()) / 3_600_000)) : null;
+    const msg = `⏰ Reminder: the vote for the trip to **${destinationName(trip.destination)}** is still open`
+      + (hoursLeft ? ` (about ${hoursLeft} hour${hoursLeft === 1 ? '' : 's'} left)` : '')
+      + `. Use the buttons in the trip channel, or reply **1**, **2** or **3** here.`;
+    for (const m of getMembersForTrip(tripId)) {
+      if (m.withdrawn || voted.has(m.id)) continue;
+      try {
+        const user = await this.client.users.fetch(m.discord_user_id);
+        await (await user.createDM()).send(msg);
+      } catch {}
+    }
+  }
+
+  private async _postOptionsToChannel(trip: Trip, options: OptionInput[], members: any[], nothingFitsEveryone = false, dateLine = ''): Promise<boolean> {
     try {
       const channel = await this.client.channels.fetch(trip.channel_id) as TextBasedChannel | null;
       if (!channel) return false;
@@ -1090,7 +1145,7 @@ export class TripServiceImpl implements TripService {
       const budgetNote = nothingFitsEveryone
         ? '\n\n> 💬 None of these fit everyone\'s stated budget — these are the closest available options. Each person\'s DM has their exact numbers.'
         : '';
-      const content = `🗳️ **Options for your trip to ${destinationName(trip.destination)}:**\n\n${lines.join('\n\n')}${budgetNote}\n\nVote below (your choice is private — the channel only shows the tally).`;
+      const content = `🗳️ **Options for your trip to ${destinationName(trip.destination)}:**\n${dateLine ? `${dateLine}\n` : ''}\n${lines.join('\n\n')}${budgetNote}\n\nVote below (your choice is private — the channel only shows the tally).`;
 
       const sent = await safeChannelSend(channel, { content, components: [rows] }, membersPrivate);
       return sent !== null;
@@ -1139,6 +1194,7 @@ export class TripServiceImpl implements TripService {
 
     updateTripStatus(trip.id, 'decided');
     this.scheduler.cancelAllForTrip(trip.id);
+    await this._updateTripCard(trip);
 
     // Post result to channel
     try {
@@ -1190,6 +1246,18 @@ export class TripServiceImpl implements TripService {
     if (!freshTrip?.card_message_id) return;
 
     const { done, total } = countIntakeDone(trip.id);
+    const stage = freshTrip.status;
+    let statusText: string;
+    if (stage === 'intake') {
+      statusText = `${done} of ${total} answered`;
+    } else if (stage === 'options') {
+      statusText = 'Preparing options…';
+    } else if (stage === 'voting') {
+      const eligible = getMembersForTrip(trip.id).filter(m => !m.withdrawn).length;
+      statusText = `🗳️ ${getVotesForTrip(trip.id).length} of ${eligible} voted`;
+    } else {
+      statusText = '✅ Decided';
+    }
 
     try {
       const channel = await this.client.channels.fetch(trip.channel_id) as TextBasedChannel | null;
@@ -1206,10 +1274,12 @@ export class TripServiceImpl implements TripService {
         .setDescription(trip.rough_dates ? `📅 ${trip.rough_dates}` : null)
         .addFields(
           { name: 'Code',   value: `\`${trip.code}\``,            inline: true },
-          { name: 'Status', value: `${done} of ${total} answered`, inline: true },
+          { name: 'Status', value: statusText, inline: true },
         )
         .setColor(0x3b82d4)
-        .setFooter({ text: 'Press "Join trip" to join and answer a few quick questions privately.' });
+        .setFooter({ text: stage === 'intake'
+          ? 'Press "Join trip" to join and answer a few quick questions privately.'
+          : 'Votes are private; this card only shows the count.' });
 
       const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder()
@@ -1230,7 +1300,8 @@ export class TripServiceImpl implements TripService {
         };
       });
 
-      await safeMessageEdit(cardMsg, { embeds: [embed], components: [row] }, membersPrivate);
+      // Joining only makes sense during intake
+      await safeMessageEdit(cardMsg, { embeds: [embed], components: stage === 'intake' ? [row] : [] }, membersPrivate);
     } catch (err) {
       console.error('[TripService] Failed to update trip card:', err);
     }
@@ -1242,7 +1313,7 @@ export class TripServiceImpl implements TripService {
 // ---------------------------------------------------------------------------
 
 /** How long a vote stays open after options are posted. */
-const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /** "LAX" -> "Los Angeles" (falls back to the code). */
 function destinationName(code: string): string {

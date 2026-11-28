@@ -136,3 +136,20 @@ entry below says so.
   - New tests feed Granite's actual wrong answers through the fixes, plus 8 phrasings that were
     not in the eval, to check the rules aren't only fitted to those 10 messages. 130 tests passing.
 - **Next:** re-run `npm run eval` and record the new score.
+
+### 2026-11-28 · M3 · Dates for everyone, live vote count, vote reminders (Claude)
+- **Tool:** Claude
+- **Gaps found reviewing M3 against the spec:** the date-window code existed but was never
+  used (every trip assumed 5 nights and showed no dates); the channel showed no vote count
+  until the vote closed; only intake had reminders.
+- **What changed:**
+  - Options now show **dates that work for everyone**: code takes the organiser's date range
+    and every member's blocked days, picks the longest stretch nobody is blocked (up to 7
+    nights), and avoids "rather not" days where possible. Prices use those nights. If no
+    dates work for everyone, the post says so without naming anyone.
+  - Only members who finished intake are used for planning (per spec).
+  - The trip card shows the live count ("2 of 5 voted"), then "Decided", and hides the Join
+    button after intake. Individual votes stay private.
+  - One reminder DM to non-voters halfway through the vote, saved so it survives restarts
+    (skipped if the bot was off at that moment, rather than sent late).
+  - New tests in `test/trip/dates-and-votes.test.ts`. 138 tests passing.

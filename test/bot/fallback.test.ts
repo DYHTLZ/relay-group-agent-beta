@@ -80,7 +80,7 @@ describe('readEnv', () => {
 
 function makeScheduler(): Scheduler {
   return {
-    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(),
+    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(), scheduleVoteNudge: vi.fn(),
     cancel: vi.fn(), cancelAllForTrip: vi.fn(),
   } as unknown as Scheduler;
 }

@@ -9,6 +9,7 @@ export interface SchedulerCallbacks {
   onIntakeDeadline(tripId: number): Promise<void>;
   onVoteDeadline(tripId: number): Promise<void>;
   nudgeIntakeStragglers(tripId: number): Promise<void>;
+  nudgeNonVoters(tripId: number): Promise<void>;
 }
 
 interface ScheduledJob {
@@ -87,6 +88,22 @@ export class Scheduler {
   }
 
   // ---------------------------------------------------------------------------
+  // Vote reminder — one DM to non-voters, e.g. halfway through the vote
+  // ---------------------------------------------------------------------------
+
+  scheduleVoteNudge(tripId: number, atMs: number): void {
+    const key   = `votenudge:${tripId}`;
+    const delay = atMs - Date.now();
+    this.cancel(key);
+    if (delay <= 0) return;   // missed (e.g. bot was off): skip rather than nudge late
+    const timerId = setTimeout(() => {
+      this.jobs.delete(key);
+      void this.callbacks.nudgeNonVoters(tripId);
+    }, delay);
+    this.jobs.set(key, { timerId, kind: 'timeout' });
+  }
+
+  // ---------------------------------------------------------------------------
   // Cancel
   // ---------------------------------------------------------------------------
 
@@ -99,7 +116,7 @@ export class Scheduler {
   }
 
   cancelAllForTrip(tripId: number): void {
-    for (const prefix of ['intake', 'nudge', 'vote']) {
+    for (const prefix of ['intake', 'nudge', 'vote', 'votenudge']) {
       this.cancel(`${prefix}:${tripId}`);
     }
   }

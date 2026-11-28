@@ -25,7 +25,7 @@ const empty: UnderstandResult = {
 
 function setup(understand: LLM['understand']) {
   const scheduler = {
-    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(),
+    scheduleIntakeDeadline: vi.fn(), scheduleNudges: vi.fn(), scheduleVoteDeadline: vi.fn(), scheduleVoteNudge: vi.fn(),
     cancel: vi.fn(), cancelAllForTrip: vi.fn(),
   } as unknown as Scheduler;
   const llm: LLM = { warmup: vi.fn(), understand, propose: vi.fn().mockResolvedValue(null), speak: vi.fn().mockResolvedValue(null) };

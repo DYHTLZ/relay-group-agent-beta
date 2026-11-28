@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { initDb } from './db/database.js';
 import { getTripsNeedingSchedule } from './db/queries/trips.js';
 import { createClient } from './bot/client.js';
-import { TripServiceImpl } from './trip/tripService.js';
+import { TripServiceImpl, VOTE_WINDOW_MS } from './trip/tripService.js';
 import { Scheduler } from './scheduler/scheduler.js';
 import { createLLM } from './ai/ollama.js';
 
@@ -90,6 +90,7 @@ const scheduler = new Scheduler({
   onIntakeDeadline:      (id: number): Promise<void> => tripService.onIntakeDeadline(id),
   onVoteDeadline:        (id: number): Promise<void> => tripService.onVoteDeadline(id),
   nudgeIntakeStragglers: (id: number): Promise<void> => tripService.nudgeIntakeStragglers(id),
+  nudgeNonVoters:        (id: number): Promise<void> => tripService.nudgeNonVoters(id),
 });
 
 const tripService: TripServiceImpl = new TripServiceImpl(client, llm, scheduler);
@@ -141,6 +142,7 @@ function restoreSchedules(): void {
       restored++;
     } else if (trip.status === 'voting') {
       scheduler.scheduleVoteDeadline(trip.id, trip.deadline);
+      scheduler.scheduleVoteNudge(trip.id, trip.deadline - VOTE_WINDOW_MS / 2);
       restored++;
     }
   }
