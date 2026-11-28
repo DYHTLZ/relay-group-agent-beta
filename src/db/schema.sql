@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS trips (
   rough_dates      TEXT,                             -- free-text from /newtrip
   deadline         INTEGER,                          -- Unix ms; NULL = no deadline set
   card_message_id  TEXT,                             -- Discord message ID of the trip card (for edits)
+  plan_start       TEXT,                             -- chosen trip dates (ISO), set when options are posted
+  plan_end         TEXT,
   status           TEXT    NOT NULL DEFAULT 'intake' CHECK (status IN ('intake','options','voting','decided')),
   created_at       INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
 );

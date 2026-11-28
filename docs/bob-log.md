@@ -153,3 +153,28 @@ entry below says so.
   - One reminder DM to non-voters halfway through the vote, saved so it survives restarts
     (skipped if the bot was off at that moment, rather than sent late).
   - New tests in `test/trip/dates-and-votes.test.ts`. 138 tests passing.
+
+### 2026-11-28 · M4 · Solo demo, cleanup, production start, README (Claude)
+- **Tool:** Claude
+- **Why:** The team can't easily test with several people, and the video needs a full run.
+- **What changed:**
+  - **`/demo`**: a trip with four sample travellers (Maya, Leo, Priya, Sam) who have already
+    answered, with varied home cities, budgets and blocked dates. One person joins as the fifth,
+    answers in DMs, and gets the full flow. The sample travellers vote 1, 2, 1, 2, so the real
+    person's vote decides. They never receive DMs.
+  - **`/endtrip`**: organiser ends the trip; the card shows it ended and every member's answers
+    are deleted.
+  - **One active trip per channel.**
+  - **Bugs fixed:**
+    - `/status`, `/advance` and `/forgetme` acted on the *oldest* trip in a channel; they now
+      use the newest.
+    - The mock quote always used Option 1; it now uses the winning option, and shows the dates.
+    - `npm start` (the production build) crashed at startup because the database schema file
+      wasn't copied; the build now copies it.
+  - The chosen trip dates are saved (existing databases are upgraded automatically).
+  - `/forgetme` now re-checks whether everyone remaining has answered or voted.
+  - **Hosting decision:** run on a team computer that stays on, with Ollama, using
+    `start-bot.bat` (builds once, restarts the bot if it stops).
+  - **README** rewritten for judges: how to try it, how the AI is used, how to run it.
+  - New tests in `test/trip/demo-and-endtrip.test.ts`, including a full solo demo run.
+    143 tests passing.

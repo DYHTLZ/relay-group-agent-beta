@@ -12,6 +12,8 @@ export interface Trip {
   rough_dates: string | null;
   deadline: number | null;
   card_message_id: string | null;
+  plan_start?: string | null;
+  plan_end?: string | null;
   status: TripStatus;
   created_at: number;
 }
@@ -34,8 +36,23 @@ export function getTripByCode(code: string): Trip | undefined {
   return getDb().prepare('SELECT * FROM trips WHERE code = ?').get(code) as Trip | undefined;
 }
 
+/** The most recent trip in a channel (a channel can hold several over time). */
 export function getTripByChannelId(channelId: string): Trip | undefined {
-  return getDb().prepare('SELECT * FROM trips WHERE channel_id = ?').get(channelId) as Trip | undefined;
+  return getDb().prepare('SELECT * FROM trips WHERE channel_id = ? ORDER BY id DESC LIMIT 1').get(channelId) as Trip | undefined;
+}
+
+/** The trip in a channel that hasn't finished yet, if any. */
+export function getActiveTripByChannelId(channelId: string): Trip | undefined {
+  return getDb().prepare("SELECT * FROM trips WHERE channel_id = ? AND status != 'decided' ORDER BY id DESC LIMIT 1").get(channelId) as Trip | undefined;
+}
+
+export function updatePlanDates(id: number, start: string | null, end: string | null): void {
+  getDb().prepare('UPDATE trips SET plan_start = ?, plan_end = ? WHERE id = ?').run(start, end, id);
+}
+
+/** Delete a trip and, through ON DELETE CASCADE, all its members' data. */
+export function deleteTrip(id: number): void {
+  getDb().prepare('DELETE FROM trips WHERE id = ?').run(id);
 }
 
 export function updateTripStatus(id: number, status: TripStatus): void {

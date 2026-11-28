@@ -20,6 +20,8 @@ import * as newtripCmd  from './bot/commands/newtrip.js';
 import * as statusCmd   from './bot/commands/status.js';
 import * as forgetmeCmd from './bot/commands/forgetme.js';
 import * as advanceCmd  from './bot/commands/advance.js';
+import * as demoCmd     from './bot/commands/demo.js';
+import * as endtripCmd  from './bot/commands/endtrip.js';
 
 import { handleJoinTrip,  CUSTOM_ID_PREFIX as JOIN_PREFIX  } from './bot/interactions/joinTrip.js';
 import { handleCastVote,  CUSTOM_ID_PREFIX as VOTE_PREFIX  } from './bot/interactions/castVote.js';
@@ -104,6 +106,8 @@ const commands = [
   statusCmd.data.toJSON(),
   forgetmeCmd.data.toJSON(),
   advanceCmd.data.toJSON(),
+  demoCmd.data.toJSON(),
+  endtripCmd.data.toJSON(),
 ];
 
 const rest = new REST({ version: '10' }).setToken(TOKEN);
@@ -159,6 +163,8 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
         case 'status':   await statusCmd.execute(interaction,   tripService); break;
         case 'forgetme': await forgetmeCmd.execute(interaction, tripService); break;
         case 'advance':  await advanceCmd.execute(interaction,  tripService); break;
+        case 'demo':     await demoCmd.execute(interaction,     tripService); break;
+        case 'endtrip':  await endtripCmd.execute(interaction,  tripService); break;
       }
     } else if (interaction.isButton()) {
       const id = interaction.customId;

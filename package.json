@@ -1,11 +1,13 @@
 {
   "name": "relay-group-agent",
   "version": "0.1.0",
-  "description": "Relay group trip agent — Discord bot (AI Builders Challenge)",
+  "description": "Relay group trip agent \u2014 Discord bot (AI Builders Challenge)",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('fs').copyFileSync('src/db/schema.sql','dist/db/schema.sql')\"",
     "start": "node --env-file=.env dist/index.js",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "test": "vitest run",

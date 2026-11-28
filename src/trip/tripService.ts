@@ -23,7 +23,7 @@ import {
 import { assertTransition, decideIntakeAdvance, type TripStatus } from './stateMachine.js';
 import { checkGroupMessage, type MemberPrivate } from './privacyGuard.js';
 
-import { insertTrip, getTripById, getTripByCode, getTripByChannelId, updateTripStatus, updateTripDeadline, updateCardMessageId, type Trip } from '../db/queries/trips.js';
+import { insertTrip, getTripById, getTripByCode, getTripByChannelId, getActiveTripByChannelId, updateTripStatus, updateTripDeadline, updateCardMessageId, updatePlanDates, deleteTrip, type Trip } from '../db/queries/trips.js';
 import { insertMember, getMemberById, getMemberByDiscordId, getMembersForTrip, markIntakeDone, withdrawMember, countIntakeDone } from '../db/queries/members.js';
 import { upsertConstraints, getConstraintsByMemberId, deleteConstraints, type Constraints, type ConstraintsInput } from '../db/queries/constraints.js';
 import { insertOptions, getOptionsForTrip, clearOptions, type OptionInput } from '../db/queries/options.js';
@@ -37,7 +37,7 @@ import type { UnderstandResult } from '../ai/schemas.js';
 import { scoreHotels, type Hotel } from '../scoring/hotels.js';
 import { estimatePerPerson, budgetLine, type MemberBudget, type FlightData } from '../scoring/budget.js';
 import { commonDateWindows, pickTripDates, formatDay, type TripDatesPick } from '../scoring/dates.js';
-import { parseTripWindow } from '../ai/dateRules.js';
+import { parseTripWindow, addDays } from '../ai/dateRules.js';
 import type { ScoredHotelOption } from '../ai/prompts.js';
 
 import type { Scheduler } from '../scheduler/scheduler.js';
@@ -141,6 +141,8 @@ export interface TripService {
   forgetMember(params: ForgetMemberParams): Promise<void>;
   sendMockBooking(params: MockBookingParams): Promise<void>;
   applyFallbackChoice(params: FallbackChoiceParams): Promise<void>;
+  createDemoTrip(params: CreateTripParams): Promise<void>;
+  endTrip(params: EndTripParams): Promise<void>;
   // Called by the scheduler
   onIntakeDeadline(tripId: number): Promise<void>;
   onVoteDeadline(tripId: number): Promise<void>;
@@ -152,7 +154,7 @@ export interface TripService {
 // Param types
 // ---------------------------------------------------------------------------
 
-interface CreateTripParams {
+export interface CreateTripParams {
   guildId:      string;
   channelId:    string;
   organiserId:  string;
@@ -167,6 +169,12 @@ interface JoinTripParams {
   discordUser:  { id: string; username: string; displayName: string; nickname: string | null };
   guildId?:     string;
   interaction:  ButtonInteraction;
+}
+
+export interface EndTripParams {
+  channelId:   string;
+  requesterId: string;
+  interaction: ChatInputCommandInteraction;
 }
 
 export interface FallbackChoiceParams {
@@ -244,6 +252,13 @@ export class TripServiceImpl implements TripService {
       return;
     }
     const destination = resolved;
+
+    // One active trip per channel, so /status, /advance and /forgetme are never ambiguous
+    const active = getActiveTripByChannelId(channelId);
+    if (active) {
+      await interaction.editReply(`There's already an active trip in this channel (code \`${active.code}\`). The organiser can end it with /endtrip.`);
+      return;
+    }
 
     // Generate a unique code (retry on collision — extremely rare)
     let code = generateTripCode();
@@ -629,6 +644,10 @@ export class TripServiceImpl implements TripService {
 
     await interaction.editReply(FALLBACK_TEMPLATES.forgetMeDone());
     await this._updateTripCard(trip);
+
+    // Someone leaving can mean everyone remaining has now answered or voted
+    if (trip.status === 'intake') await this._checkAdvanceToOptions(trip);
+    if (trip.status === 'voting') await this._checkVoteClose(trip);
   }
 
   // ---- sendMockBooking (M4) ------------------------------------------------
@@ -639,8 +658,9 @@ export class TripServiceImpl implements TripService {
     const trip = (await import('../db/queries/trips.js')).getTripById(tripId);
     if (!trip || trip.status !== 'decided') return;
 
-    const options = getOptionsForTrip(tripId);
-    const winner  = options[0]; // After vote close, only the winning option is kept
+    const options    = getOptionsForTrip(tripId);
+    const winnerRank = computeWinnerRank(trip);
+    const winner     = options.find(o => o.rank === winnerRank) ?? options[0];
     if (!winner) return;
 
     const member = getMemberByDiscordId(tripId, discordUserId);
@@ -671,8 +691,12 @@ export class TripServiceImpl implements TripService {
     const flightStr = estimate.flightUsd !== null ? `~$${estimate.flightUsd} round-trip from ${constraints?.home_city}` : '(flight estimate unavailable — check your home city)';
     const lodgeStr = `~$${estimate.lodgingShareUsd}/person`;
 
+    const datesStr = trip.plan_start && trip.plan_end
+      ? `${formatDay(trip.plan_start)} – ${formatDay(trip.plan_end)} (${winner.nights} nights)`
+      : `${winner.nights} nights`;
     const mockQuote = [
-      `📋 **Mock Booking Quote — ${winner.hotel_name}, ${winner.area}**`,
+      `📋 **Mock Booking Quote — ${winner.hotel_name}, ${winner.area}, ${destinationName(trip.destination)}**`,
+      `📅 Dates: ${datesStr}`,
       `✈️ Flight: ${flightStr}`,
       `🏨 Lodging share: ${lodgeStr} × ${winner.nights} nights`,
       `💳 Your total: **${totalStr}**`,
@@ -727,6 +751,7 @@ export class TripServiceImpl implements TripService {
   async nudgeIntakeStragglers(tripId: number): Promise<void> {
     const members = getMembersForTrip(tripId);
     for (const m of members) {
+      if (isDemoId(m.discord_user_id)) continue;
       if (m.intake_done) continue;
       try {
         const user   = await this.client.users.fetch(m.discord_user_id);
@@ -950,6 +975,7 @@ export class TripServiceImpl implements TripService {
     // member's blocked days. Nights come from the chosen dates.
     const { datePlan, tripWindow } = this._planDates(trip, members);
     const nights = datePlan?.nights ?? 5;
+    updatePlanDates(trip.id, datePlan?.range[0] ?? null, datePlan?.range[1] ?? null);
 
     const scored = scoreHotels(
       destHotels,
@@ -1056,6 +1082,7 @@ export class TripServiceImpl implements TripService {
 
     // DM each member their personal budget line
     for (const m of members) {
+      if (isDemoId(m.discord_user_id)) continue;
       const c = getConstraintsByMemberId(m.id);
       const mb: MemberBudget = memberBudgets.find(b => b.memberId === m.id)!;
       try {
@@ -1078,6 +1105,100 @@ export class TripServiceImpl implements TripService {
     updateTripDeadline(trip.id, voteDeadline);
     this.scheduler.scheduleVoteDeadline(trip.id, voteDeadline);
     this.scheduler.scheduleVoteNudge(trip.id, voteDeadline - VOTE_WINDOW_MS / 2);
+    this._castDemoVotes(trip.id);
+  }
+
+  // ---- createDemoTrip (/demo) ---------------------------------------------
+
+  /**
+   * A normal trip plus four sample travellers who have already answered, so
+   * one person can run the whole flow: join as the fifth traveller, get
+   * options, vote. Sample travellers vote 1, 2, 1, 2 once voting opens, so the
+   * real person's vote decides it.
+   */
+  async createDemoTrip(params: CreateTripParams): Promise<void> {
+    await this.createTrip(params);
+    const trip = getActiveTripByChannelId(params.channelId);
+    if (!trip || trip.organiser_id !== params.organiserId || getMembersForTrip(trip.id).length > 0) return;
+
+    const window = parseTripWindow(trip.rough_dates, new Date().toISOString().slice(0, 10));
+    const day = (offset: number) => window ? addDays(window.start, offset) : null;
+    const end = (offset: number) => window ? addDays(window.end, -offset) : null;
+    const range = (a: string | null, b: string | null) => (a && b ? [[a, b]] : []);
+
+    const samples = [
+      { name: 'Maya',  home: 'SEA', budget: 1800, hard: range(day(0), day(1)), soft: [], wants: ['food'],      avoid: [] },
+      { name: 'Leo',   home: 'ORD', budget: 2200, hard: range(end(3), end(0)), soft: [], wants: ['nightlife'], avoid: [] },
+      { name: 'Priya', home: 'JFK', budget: 2500, hard: [], soft: range(day(6), day(7)), wants: ['museums'],  avoid: ['hostel'] },
+      { name: 'Sam',   home: 'AUS', budget: 1600, hard: [], soft: [], wants: ['kitchen'],   avoid: [] },
+    ];
+    for (const sm of samples) {
+      const m = insertMember({
+        trip_id: trip.id, discord_user_id: `${DEMO_PREFIX}${sm.name.toLowerCase()}`,
+        first_name: sm.name, username: `demo_${sm.name.toLowerCase()}`, display_name: sm.name, nickname: null,
+        intake_done: 0, withdrawn: 0,
+      } as any);
+      upsertConstraints({
+        member_id: m.id, home_city: sm.home,
+        hard_unavailable: JSON.stringify(sm.hard), soft_unavailable: JSON.stringify(sm.soft),
+        budget_usd: sm.budget, budget_stretch_usd: null, budget_includes_flight: 1, budget_preference: null,
+        wants: JSON.stringify(sm.wants), avoid: JSON.stringify(sm.avoid), needs_followup: JSON.stringify([]),
+        raw_notes: 'sample traveller (demo)',
+      });
+      markIntakeDone(m.id);
+    }
+    await this._updateTripCard(trip);
+    await params.interaction.followUp({
+      content: '🧪 **Demo trip ready.** Four sample travellers have already answered. Press **Join trip** to be the fifth, answer in DMs, and the options will post when you finish. The sample travellers split their votes, so yours decides. End it any time with /endtrip.',
+      ephemeral: true,
+    }).catch(() => {});
+  }
+
+  /** Sample travellers vote one by one, a couple of seconds apart. */
+  private _castDemoVotes(tripId: number): void {
+    const demo = getMembersForTrip(tripId).filter(m => isDemoId(m.discord_user_id) && !m.withdrawn);
+    const optionCount = getOptionsForTrip(tripId).length;
+    if (demo.length === 0 || optionCount === 0) return;
+    demo.forEach((m, i) => {
+      setTimeout(async () => {
+        const trip = getTripById(tripId);
+        if (!trip || trip.status !== 'voting') return;
+        dbCastVote(tripId, m.id, (i % Math.min(2, optionCount)) + 1);
+        await this._updateTripCard(trip);
+        await this._checkVoteClose(trip);
+      }, DEMO_VOTE_DELAY_MS * (i + 1));
+    });
+  }
+
+  // ---- endTrip (/endtrip) -----------------------------------------------------
+
+  async endTrip(params: EndTripParams): Promise<void> {
+    const { channelId, requesterId, interaction } = params;
+    const trip = getActiveTripByChannelId(channelId) ?? getTripByChannelId(channelId);
+    if (!trip) {
+      await interaction.editReply('There is no trip in this channel.');
+      return;
+    }
+    if (trip.organiser_id !== requesterId) {
+      await interaction.editReply('Only the trip organiser can end the trip.');
+      return;
+    }
+    this.scheduler.cancelAllForTrip(trip.id);
+
+    // Turn the card into a closed notice, then delete the trip and everyone's answers
+    try {
+      if (trip.card_message_id) {
+        const channel = await this.client.channels.fetch(trip.channel_id) as TextBasedChannel | null;
+        const card = await (channel as any)?.messages.fetch(trip.card_message_id);
+        await card?.edit({
+          embeds: [new EmbedBuilder().setTitle(`✈️ Trip to ${destinationName(trip.destination)} (ended)`)
+            .setDescription('The organiser ended this trip. Everyone\'s answers have been deleted.').setColor(0x6b7280)],
+          components: [],
+        });
+      }
+    } catch {}
+    deleteTrip(trip.id);
+    await interaction.editReply(`Trip \`${trip.code}\` ended and all its answers deleted. You can start a new one with /newtrip or /demo.`);
   }
 
   /** Choose trip dates nobody is blocked on, within the organiser's date range. */
@@ -1107,6 +1228,7 @@ export class TripServiceImpl implements TripService {
       + (hoursLeft ? ` (about ${hoursLeft} hour${hoursLeft === 1 ? '' : 's'} left)` : '')
       + `. Use the buttons in the trip channel, or reply **1**, **2** or **3** here.`;
     for (const m of getMembersForTrip(tripId)) {
+      if (isDemoId(m.discord_user_id)) continue;
       if (m.withdrawn || voted.has(m.id)) continue;
       try {
         const user = await this.client.users.fetch(m.discord_user_id);
@@ -1177,20 +1299,7 @@ export class TripServiceImpl implements TripService {
 
     const members  = getMembersForTrip(trip.id);
     const eligible = members.filter(m => !m.withdrawn);
-    const max      = Math.max(...Object.values(tally));
-    const winners  = Object.entries(tally).filter(([, n]) => n === max).map(([r]) => parseInt(r, 10));
-
-    // Ties go to the organiser — pick the option the organiser voted for, else the lowest rank
-    let winnerRank = winners[0];
-    if (winners.length > 1) {
-      const orgMember = members.find(m => m.discord_user_id === trip.organiser_id);
-      if (orgMember) {
-        const orgVote = getVotesForTrip(trip.id).find(v => v.member_id === orgMember.id);
-        if (orgVote && winners.includes(orgVote.option_rank)) {
-          winnerRank = orgVote.option_rank;
-        }
-      }
-    }
+    const winnerRank = computeWinnerRank(trip)!;
 
     updateTripStatus(trip.id, 'decided');
     this.scheduler.cancelAllForTrip(trip.id);
@@ -1232,6 +1341,7 @@ export class TripServiceImpl implements TripService {
 
     // DM each member with the result
     for (const m of eligible) {
+      if (isDemoId(m.discord_user_id)) continue;
       try {
         const user   = await this.client.users.fetch(m.discord_user_id);
         const dmChan = await user.createDM();
@@ -1311,6 +1421,26 @@ export class TripServiceImpl implements TripService {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Sample travellers created by /demo have IDs like "demo:maya"; they get no DMs. */
+const DEMO_PREFIX = 'demo:';
+const isDemoId = (id: string) => id.startsWith(DEMO_PREFIX);
+const DEMO_VOTE_DELAY_MS = Number(process.env.DEMO_VOTE_DELAY_MS ?? 2000);
+
+/** Most votes wins; a tie goes to the organiser's vote, else the lowest option number. */
+function computeWinnerRank(trip: Trip): number | null {
+  const tally = getVoteTally(trip.id);
+  const entries = Object.entries(tally);
+  if (entries.length === 0) return null;
+  const max = Math.max(...Object.values(tally));
+  const winners = entries.filter(([, n]) => n === max).map(([r]) => parseInt(r, 10)).sort((a, b) => a - b);
+  if (winners.length > 1) {
+    const org = getMembersForTrip(trip.id).find(m => m.discord_user_id === trip.organiser_id);
+    const orgVote = org ? getVotesForTrip(trip.id).find(v => v.member_id === org.id) : undefined;
+    if (orgVote && winners.includes(orgVote.option_rank)) return orgVote.option_rank;
+  }
+  return winners[0];
+}
 
 /** How long a vote stays open after options are posted. */
 export const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
