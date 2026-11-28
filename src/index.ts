@@ -24,6 +24,7 @@ import * as advanceCmd  from './bot/commands/advance.js';
 import { handleJoinTrip,  CUSTOM_ID_PREFIX as JOIN_PREFIX  } from './bot/interactions/joinTrip.js';
 import { handleCastVote,  CUSTOM_ID_PREFIX as VOTE_PREFIX  } from './bot/interactions/castVote.js';
 import { handleBookIt,    CUSTOM_ID_PREFIX as BOOK_PREFIX  } from './bot/interactions/bookIt.js';
+import { handleFallbackSelect, CUSTOM_ID_PREFIX as FALLBACK_PREFIX } from './bot/interactions/fallbackSelect.js';
 import { handleDmMessage } from './bot/dm/intake.js';
 
 // ---------------------------------------------------------------------------
@@ -162,14 +163,21 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
       if      (id.startsWith(JOIN_PREFIX))  await handleJoinTrip(interaction,  tripService);
       else if (id.startsWith(VOTE_PREFIX))  await handleCastVote(interaction,  tripService);
       else if (id.startsWith(BOOK_PREFIX))  await handleBookIt(interaction,    tripService);
+      else console.warn(`[Bot] No handler for button "${id}"`);
+    } else if (interaction.isStringSelectMenu()) {
+      const id = interaction.customId;
+      if (id.startsWith(FALLBACK_PREFIX)) await handleFallbackSelect(interaction, tripService);
+      else console.warn(`[Bot] No handler for select menu "${id}"`);
     }
   } catch (err) {
     console.error('[Bot] Unhandled interaction error:', err);
     // Best-effort: tell the user something went wrong
     if ('reply' in interaction && typeof (interaction as any).reply === 'function') {
       try {
-        const method = (interaction as any).deferred ? 'editReply' : 'reply';
-        await (interaction as any)[method]({ content: 'Something went wrong. Please try again.', ephemeral: true });
+        const i = interaction as any;
+        const payload = { content: 'Something went wrong. Please try again.', ephemeral: true };
+        if (i.deferred || i.replied) await i.followUp(payload);
+        else await i.reply(payload);
       } catch {}
     }
   }

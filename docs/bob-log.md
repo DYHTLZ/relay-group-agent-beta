@@ -47,3 +47,92 @@ It feeds the "AI & Technical Approach" section of the project page and the video
   mocked model output, and too much was being built at once to debug safely.
 - **Screenshot:** `docs/img/2026-11-27-m1-review.png`
 - **Notes:** Design review done with planning help from Claude; all code changes made by Bob.
+---
+
+## From here on: built with Claude
+
+Our IBM Bob trial credits ran out on 2026-11-27, partway through M1. Everything above this line
+was built with IBM Bob. From this point, development continues with Claude (Anthropic), and each
+entry below says so.
+
+### 2026-11-27 · M1 · Live-test bug fixes (Claude)
+- **Tool:** Claude
+- **Problem found in live testing:** In a DM, "Chicago" fell back to the step-by-step menu, and
+  choosing a city then showed "didn't respond in time".
+- **Causes:** (1) The bot had no handler for select menus at all, so Discord timed out on every
+  menu choice. (2) The AI fallback was likely triggered by the Ollama settings: the code read
+  OLLAMA_BASE_URL while our .env used OLLAMA_URL, and .env.example put "# optional" on the same
+  line as values, which can end up inside the model name.
+- **What changed:**
+  - New `src/bot/interactions/fallbackSelect.ts`, routed in `src/index.ts`; it acknowledges
+    within Discord's 3-second limit before doing any work.
+  - Step-by-step intake now runs city menu → budget menu → dates text, and finishes without the
+    AI if needed, so nobody gets stuck. Menus can only be used by the member they were sent to.
+  - Ollama: accepts OLLAMA_URL or OLLAMA_BASE_URL, ignores inline comments, and at startup checks
+    that Ollama is running and the model is installed, printing exactly how to fix it if not.
+  - "Typing…" indicator while the AI reads a DM.
+  - `.env.example` rewritten with comments on their own lines; `.gitignore` now excludes the
+    SQLite side files (`*.db-shm`, `*.db-wal`).
+  - New tests in `test/bot/fallback.test.ts`, including one that fails if any button or menu the
+    bot creates has no handler. 99 tests passing.
+
+### 2026-11-27 · M3 · Vote buttons rejected every vote (Claude)
+- **Tool:** Claude
+- **Problem found in live testing:** Options posted in the channel, but pressing Option 1 or 2
+  replied "This vote is no longer open."
+- **Cause:** After posting options, the trip stayed in the `options` stage. Only the organiser's
+  `/advance` command moved it to `voting`, and no vote deadline was ever scheduled.
+- **What changed:**
+  - Posting options now opens the vote straight away, with a 24-hour deadline saved in the
+    database so it survives restarts.
+  - If posting fails, the trip stays in `options`; `/advance` re-posts the options, then opens
+    the vote.
+  - Up to 3 options instead of 2; the destination shows by name ("Los Angeles", not "LAX"); when
+    the AI can't write trade-offs, the plain text compares price and tags instead of repeating
+    the total.
+  - New tests in `test/trip/voting.test.ts`. 102 tests passing.
+
+### 2026-11-28 · M2 · Making the AI actually understand messages (Claude)
+- **Tool:** Claude
+- **Problem found in live testing:** Every DM fell back to the step-by-step menus, even simple
+  answers like "Chicago", and option descriptions were never written by the AI. Separately,
+  `/newtrip` rejected destinations typed as names ("Tokyo").
+- **Cause:** The instructions sent to Granite asked for "constraints as JSON" but never listed
+  the fields or their format. Granite invented its own field names, validation rejected them,
+  and every message fell back. The option and message steps had the same gap. `/newtrip` only
+  accepted codes like TYO.
+- **What changed:**
+  - The instructions now spell out every field with an example answer, plus the trip's dates,
+    today's date (so "the 19th" gets the right year) and the list of known home airports.
+  - Ollama is sent the exact JSON shape as its `format`, so the model is held to it while
+    writing (falls back to plain JSON mode on older Ollama versions).
+  - Near-miss answers are tidied before checking ("$1,500" → 1500, a single date → a range).
+  - Plain code (`src/data/places.ts`) turns city names into airport codes ("Chicago" → ORD,
+    "champaign but ORD" → ORD). A city with no flight data gets the airport menu.
+  - Plain code (`src/trip/intake.ts`) now merges each answer with what's already known and
+    decides the next question: city, then budget, then one optional question about dates and
+    preferences, then done. The model can no longer erase something said earlier.
+  - Option descriptions only accept hotels that were actually offered.
+  - `/newtrip` shows a destination list to pick from, and also accepts names.
+  - `npm run eval` passes the same trip context as the bot and reports seconds per message.
+  - New tests: `test/ai/understanding.test.ts`, `test/bot/conversation.test.ts`.
+    116 tests passing.
+- **Still to do:** run `npm run eval` against real Granite on the team's machine and record the
+  score here.
+
+### 2026-11-28 · M2 · First real Granite eval, and date fixes (Claude)
+- **Tool:** Claude (eval run by the team on Granite 3.3 8B via Ollama)
+- **Result:** 42 of 48 field checks passed (88%), averaging 3.3 seconds per message. Before the
+  format fix, every message failed.
+- **The 6 misses:** date arithmetic ("can't do anything before the 19th", "back by the 28th",
+  "I CAN do the 19th now"), one soft preference ("could leave the 20th but would rather not"),
+  and the model not flagging a missing budget.
+- **What changed:** Following the spec's rule that the AI reads and code calculates:
+  - New `src/ai/dateRules.ts` works out the trip's real date range from the organiser's text
+    ("Dec 18–31", "Dec 28 - Jan 3") and corrects the boundary day for common phrasings:
+    before / after / back by / "I can do the Nth now" / "would rather not".
+  - Granite is also given the exact trip dates in ISO form.
+  - Which answers are still missing is now decided by code, not the model.
+  - New tests feed Granite's actual wrong answers through the fixes, plus 8 phrasings that were
+    not in the eval, to check the rules aren't only fitted to those 10 messages. 130 tests passing.
+- **Next:** re-run `npm run eval` and record the new score.

@@ -1,5 +1,5 @@
 import type { UnderstandResult, ProposeResult, SpeakResult } from './schemas.js';
-import type { ScoredHotelOption, AnonymisedConstraint, SpeakFacts } from './prompts.js';
+import type { ScoredHotelOption, AnonymisedConstraint, SpeakFacts, UnderstandContext } from './prompts.js';
 
 // ---------------------------------------------------------------------------
 // LLM interface — all AI implementations satisfy this contract
@@ -9,6 +9,8 @@ export interface LLMUnderstandInput {
   userMessage: string;
   knownConstraints: Partial<UnderstandResult> | null;
   recentMessages: Array<{ direction: 'in' | 'out'; text: string }>;
+  /** Trip dates, today's date and known airports, so dates and cities resolve correctly. */
+  context?: UnderstandContext;
 }
 
 export interface LLMProposeInput {

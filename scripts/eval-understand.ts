@@ -14,7 +14,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { OllamaLLM } from '../src/ai/ollama.js';
+import { OllamaLLM, readEnv } from '../src/ai/ollama.js';
+import { airportList } from '../src/data/places.js';
 import type { UnderstandResult } from '../src/ai/schemas.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -47,9 +48,9 @@ const fixtures = JSON.parse(readFileSync(fixturesPath, 'utf8')) as {
   cases: FixtureCase[];
 };
 
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL ?? 'http://localhost:11434';
-const OLLAMA_MODEL    = process.env.OLLAMA_MODEL    ?? 'granite3.1-dense:8b';
-const LLM_TIMEOUT_MS  = Number(process.env.LLM_TIMEOUT_MS ?? 30_000);
+const OLLAMA_BASE_URL = (readEnv('OLLAMA_BASE_URL', 'OLLAMA_URL') ?? 'http://localhost:11434').replace(/\/+$/, '');
+const OLLAMA_MODEL    = readEnv('OLLAMA_MODEL') ?? 'granite3.3:8b';
+const LLM_TIMEOUT_MS  = Number(readEnv('LLM_TIMEOUT_MS') ?? 30_000);
 
 const llm = new OllamaLLM(OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_TIMEOUT_MS);
 
@@ -119,6 +120,7 @@ let totalError = 0;
 
 console.log(`\n${BOLD}eval-understand — ${OLLAMA_MODEL} @ ${OLLAMA_BASE_URL}${RESET}\n`);
 console.log(`Running ${fixtures.cases.length} cases...\n`);
+const started = Date.now();
 
 for (const c of fixtures.cases) {
   const prior = c.prior
@@ -147,6 +149,13 @@ for (const c of fixtures.cases) {
       userMessage:      c.reply,
       knownConstraints: prior,
       recentMessages:   [],
+      // Same context the bot sends: the fixtures assume a Tokyo trip, Dec 18-31 2026
+      context: {
+        today:           '2026-11-27',
+        tripDestination: 'Tokyo',
+        tripDates:       'Dec 18–31, 2026',
+        airports:        airportList(),
+      },
     });
   } catch (err) {
     console.log(`  ${RED}ERROR${RESET} ${err}\n`);
@@ -182,6 +191,7 @@ for (const c of fixtures.cases) {
 }
 
 const total = totalPass + totalFail + totalError;
-console.log(`${BOLD}Results: ${GREEN}${totalPass} passed${RESET} / ${RED}${totalFail} failed${RESET} / ${totalError} errors  (${total} field checks)${RESET}\n`);
+console.log(`${BOLD}Results: ${GREEN}${totalPass} passed${RESET} / ${RED}${totalFail} failed${RESET} / ${totalError} errors  (${total} field checks)${RESET}`);
+console.log(`Average ${((Date.now() - started) / 1000 / fixtures.cases.length).toFixed(1)}s per message\n`);
 
 process.exit(totalFail + totalError > 0 ? 1 : 0);

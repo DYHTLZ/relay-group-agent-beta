@@ -14,6 +14,7 @@ import {
   EmbedBuilder,
   type ChatInputCommandInteraction,
   type ButtonInteraction,
+  type StringSelectMenuInteraction,
   type Message as DiscordMessage,
   type Client,
   type TextBasedChannel,
@@ -22,9 +23,9 @@ import {
 import { assertTransition, decideIntakeAdvance, type TripStatus } from './stateMachine.js';
 import { checkGroupMessage, type MemberPrivate } from './privacyGuard.js';
 
-import { insertTrip, getTripByCode, getTripByChannelId, updateTripStatus, updateTripDeadline, updateCardMessageId, type Trip } from '../db/queries/trips.js';
-import { insertMember, getMemberByDiscordId, getMembersForTrip, markIntakeDone, withdrawMember, countIntakeDone } from '../db/queries/members.js';
-import { upsertConstraints, getConstraintsByMemberId, deleteConstraints } from '../db/queries/constraints.js';
+import { insertTrip, getTripById, getTripByCode, getTripByChannelId, updateTripStatus, updateTripDeadline, updateCardMessageId, type Trip } from '../db/queries/trips.js';
+import { insertMember, getMemberById, getMemberByDiscordId, getMembersForTrip, markIntakeDone, withdrawMember, countIntakeDone } from '../db/queries/members.js';
+import { upsertConstraints, getConstraintsByMemberId, deleteConstraints, type Constraints, type ConstraintsInput } from '../db/queries/constraints.js';
 import { insertOptions, getOptionsForTrip, clearOptions, type OptionInput } from '../db/queries/options.js';
 import { castVote as dbCastVote, getVotesForTrip, getVoteTally, deleteVote } from '../db/queries/votes.js';
 import { appendMessage, getRecentMessages, deleteMessages } from '../db/queries/messages.js';
@@ -39,6 +40,8 @@ import { commonDateWindows } from '../scoring/dates.js';
 import type { ScoredHotelOption } from '../ai/prompts.js';
 
 import type { Scheduler } from '../scheduler/scheduler.js';
+import { mergeConstraints, nextIntakeStep, OPTIONAL_QUESTION } from './intake.js';
+import { resolveDestination, destinationName as placeName, knownAirports, airportName, airportList } from '../data/places.js';
 
 import hotelsData   from '../../data/hotels.json' with { type: 'json' };
 import flightsData  from '../../data/flights.json' with { type: 'json' };
@@ -136,6 +139,7 @@ export interface TripService {
   showStatus(params: ShowStatusParams): Promise<void>;
   forgetMember(params: ForgetMemberParams): Promise<void>;
   sendMockBooking(params: MockBookingParams): Promise<void>;
+  applyFallbackChoice(params: FallbackChoiceParams): Promise<void>;
   // Called by the scheduler
   onIntakeDeadline(tripId: number): Promise<void>;
   onVoteDeadline(tripId: number): Promise<void>;
@@ -161,6 +165,15 @@ interface JoinTripParams {
   discordUser:  { id: string; username: string; displayName: string; nickname: string | null };
   guildId?:     string;
   interaction:  ButtonInteraction;
+}
+
+export interface FallbackChoiceParams {
+  memberId:      number;
+  field:         'city' | 'budget';
+  value:         string;
+  discordUserId: string;
+  /** Already acknowledged with deferUpdate() by the handler. */
+  interaction:   StringSelectMenuInteraction;
 }
 
 interface DmIntakeParams {
@@ -218,14 +231,17 @@ export class TripServiceImpl implements TripService {
   // ---- createTrip ----------------------------------------------------------
 
   async createTrip(params: CreateTripParams): Promise<void> {
-    const { guildId, channelId, organiserId, destination, roughDates, deadlineStr, interaction } = params;
+    const { guildId, channelId, organiserId, roughDates, deadlineStr, interaction } = params;
 
-    // Validate destination
+    // Validate destination: accepts a code ("TYO") or a name ("Tokyo", "los angeles")
     const destinations = (hotelsData as any).destinations as Record<string, { name: string }>;
-    if (!destinations[destination]) {
-      await interaction.editReply(`Unknown destination "${destination}". Supported: ${Object.keys(destinations).join(', ')}`);
+    const resolved = resolveDestination(params.destination);
+    if (!resolved) {
+      const list = Object.entries(destinations).map(([c, d]) => `${d.name} (${c})`).join(', ');
+      await interaction.editReply(`Unknown destination "${params.destination}". Supported: ${list}`);
       return;
     }
+    const destination = resolved;
 
     // Generate a unique code (retry on collision — extremely rare)
     let code = generateTripCode();
@@ -359,18 +375,34 @@ export class TripServiceImpl implements TripService {
       ? constraintsRowToPartial(existing)
       : null;
 
+    // Show "Relay is typing..." while the model works (no-op if unsupported)
+    try { await (message.channel as any)?.sendTyping?.(); } catch {}
+
     // Try AI understand(); fall back to asking the member to rephrase
     const result = await this.llm.understand({
       userMessage:      text,
       knownConstraints,
       recentMessages:   history,
+      context: {
+        today:           new Date().toISOString().slice(0, 10),
+        tripDestination: placeName(trip.destination),
+        tripDates:       trip.rough_dates,
+        airports:        airportList(),
+      },
     });
 
     if (!result) {
       // Second failure (understand() already retried once internally).
       // Switch this member to structured button/select-menu intake.
       console.error(`[TripService] LLM understand() failed twice for member ${member.id} — switching to structured fallback`);
-      await this._sendStructuredIntakeFallback(member, message);
+
+      // City and budget already collected (by AI or menus): this message is the
+      // dates answer. Finish intake without the AI so the member is never stuck.
+      if (existing?.home_city && budgetCollected(existing)) {
+        await this._finishIntakeWithoutAI(member, trip, existing, text, (p) => message.reply(p as any));
+        return;
+      }
+      await this._sendStructuredIntakeFallback(member, (p) => message.reply(p as any), true);
       return;
     }
 
@@ -382,38 +414,56 @@ export class TripServiceImpl implements TripService {
       return;
     }
 
-    // Persist merged constraints
+    // Merge with what we already knew (plain code, so nothing earlier is lost)
+    const merged = mergeConstraints(knownConstraints, result);
+
+    // A city we have no flight prices for: ask them to pick the nearest airport
+    let unknownCity: string | null = null;
+    if (merged.home_city && !knownAirports().includes(merged.home_city)) {
+      unknownCity = merged.home_city;
+      merged.home_city = null;
+    }
+
     upsertConstraints({
       member_id:              member.id,
-      home_city:              result.home_city,
-      hard_unavailable:       JSON.stringify(result.hard_unavailable),
-      soft_unavailable:       JSON.stringify(result.soft_unavailable),
-      budget_usd:             result.budget_usd,
-      budget_stretch_usd:     result.budget_stretch_usd,
-      budget_includes_flight: result.budget_includes_flight ? 1 : 0,
-      budget_preference:      result.budget_preference,
-      wants:                  JSON.stringify(result.wants),
-      avoid:                  JSON.stringify(result.avoid),
-      needs_followup:         JSON.stringify(result.needs_followup),
-      raw_notes:              result.raw_notes,
+      home_city:              merged.home_city,
+      hard_unavailable:       JSON.stringify(merged.hard_unavailable),
+      soft_unavailable:       JSON.stringify(merged.soft_unavailable),
+      budget_usd:             merged.budget_usd,
+      budget_stretch_usd:     merged.budget_stretch_usd,
+      budget_includes_flight: merged.budget_includes_flight ? 1 : 0,
+      budget_preference:      merged.budget_preference,
+      wants:                  JSON.stringify(merged.wants),
+      avoid:                  JSON.stringify(merged.avoid),
+      needs_followup:         JSON.stringify([]),
+      raw_notes:              merged.raw_notes,
     });
 
-    // Check if intake is complete (home city + at least some answer given)
-    if (result.home_city && result.needs_followup.length === 0) {
+    const reply = (msg: string | Record<string, unknown>) => message.reply(msg as any);
+
+    if (unknownCity) {
+      const msg = `I don't have flight prices from **${unknownCity}** in our demo data yet. Pick the closest airport:`;
+      await reply({ content: msg, components: [citySelectRow(member.id)] });
+      appendMessage(member.id, 'out', msg);
+      await this._updateTripCard(trip);
+      return;
+    }
+
+    const askedOptional = history.some(m => m.direction === 'out' && m.text === OPTIONAL_QUESTION);
+    const step = nextIntakeStep(merged, askedOptional);
+
+    if (step === 'done') {
       markIntakeDone(member.id);
       const doneMsg = FALLBACK_TEMPLATES.intakeDone();
-      await message.reply(doneMsg);
+      await reply(doneMsg);
       appendMessage(member.id, 'out', doneMsg);
       await this._checkAdvanceToOptions(trip);
     } else {
-      // Prompt for the next missing field
-      const followUpMsg = buildFollowUpPrompt(result);
-      if (followUpMsg) {
-        await message.reply(followUpMsg);
-        appendMessage(member.id, 'out', followUpMsg);
-      } else {
-        await message.reply("Thanks! Got it. Let me know if anything else changes.");
-      }
+      const ask = step === 'home_city' ? FALLBACK_TEMPLATES.intakeCity()
+                : step === 'budget'    ? FALLBACK_TEMPLATES.intakeBudget()
+                : OPTIONAL_QUESTION;
+      await reply(ask);
+      appendMessage(member.id, 'out', ask);
     }
 
     await this._updateTripCard(trip);
@@ -497,9 +547,17 @@ export class TripServiceImpl implements TripService {
       await this._advanceIntakeToOptions(trip);
       await interaction.editReply('Advancing to options...');
     } else if (trip.status === 'options') {
-      // Treat as "open vote now"
-      updateTripStatus(trip.id, 'voting');
-      await interaction.editReply('Trip advanced to voting stage.');
+      // Voting never opened, usually because posting the options failed:
+      // post them again, then open the vote.
+      const options = getOptionsForTrip(trip.id) as unknown as OptionInput[];
+      const posted  = options.length > 0
+        && await this._postOptionsToChannel(trip, options, getMembersForTrip(trip.id));
+      if (posted) {
+        this._openVoting(trip);
+        await interaction.editReply('Options posted and voting is now open.');
+      } else {
+        await interaction.editReply("I couldn't post the options in this channel. Check that I can send messages here, then try /advance again.");
+      }
     } else {
       await interaction.editReply(`Trip is already in the \`${trip.status}\` stage.`);
     }
@@ -676,77 +734,140 @@ export class TripServiceImpl implements TripService {
   // ---- Private helpers -----------------------------------------------------
 
   /**
-   * Send a structured DM with select menus / button prompts when the LLM
-   * fails to parse a free-text reply twice.  Covers the three fields most
-   * likely to be missing: home city, budget, and date constraints.
-   *
-   * City and budget use StringSelectMenu; dates fall back to a plain text
-   * prompt with a canonical example (Discord modals can't be sent proactively).
+   * Structured, AI-free intake used when understand() fails. Asks one thing at
+   * a time: home city (select menu), then budget (select menu), then dates
+   * (plain text: "none" or a short note). Each menu choice is handled by
+   * applyFallbackChoice(), which calls this again for the next step.
    */
-  private async _sendStructuredIntakeFallback(member: import('../db/queries/members.js').Member, message: DiscordMessage): Promise<void> {
+  private async _sendStructuredIntakeFallback(
+    member: import('../db/queries/members.js').Member,
+    send: (payload: string | Record<string, unknown>) => Promise<unknown>,
+    firstTime: boolean,
+  ): Promise<void> {
     const existing = getConstraintsByMemberId(member.id);
-    const sentMessages: string[] = [];
+    const intro = firstTime ? "I had trouble reading that. Let's go step by step. " : '';
 
-    // --- Home city select (if not yet collected) ---
+    // --- Step 1: home city ---
     if (!existing?.home_city) {
-      const cityAliases = (flightsData as any).city_aliases as Record<string, string>;
-      // Collect unique IATA codes
-      const iataSet = new Set(Object.values(cityAliases) as string[]);
-      const iataList = [...iataSet].sort();
-
       const citySelect = new StringSelectMenuBuilder()
         .setCustomId(`fallback_city:${member.id}`)
         .setPlaceholder('Pick your departure city')
         .addOptions(
-          iataList.map(iata => {
-            // Find a friendly label: use the first alias key that maps to this IATA
-            const label = Object.entries(cityAliases).find(([, v]) => v === iata)?.[0] ?? iata;
-            return new StringSelectMenuOptionBuilder()
-              .setLabel(label.charAt(0).toUpperCase() + label.slice(1))
-              .setValue(iata);
-          }),
+          knownIataCodes().map(iata =>
+            new StringSelectMenuOptionBuilder().setLabel(cityLabel(iata)).setValue(iata),
+          ),
         );
-
-      const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(citySelect);
-      const reply = "I had trouble reading that. Let's try step by step. **Which city will you fly from?**";
-      await message.reply({ content: reply, components: [row] });
+      const reply = `${intro}**Which city will you fly from?**`;
+      await send({ content: reply, components: [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(citySelect)] });
       appendMessage(member.id, 'out', reply);
-      sentMessages.push(reply);
+      return;
     }
 
-    // --- Budget select (if not yet collected and no city question was just asked) ---
-    if (!existing?.budget_usd && sentMessages.length === 0) {
-      const budgetBuckets = [
-        { label: 'Under $1,000',       value: '900' },
-        { label: '$1,000 – $1,500',    value: '1250' },
-        { label: '$1,500 – $2,000',    value: '1750' },
-        { label: '$2,000 – $3,000',    value: '2500' },
-        { label: 'Over $3,000',        value: '3500' },
-        { label: "I'd rather not say", value: 'skip' },
-      ];
-
+    // --- Step 2: budget ---
+    if (!budgetCollected(existing)) {
       const budgetSelect = new StringSelectMenuBuilder()
         .setCustomId(`fallback_budget:${member.id}`)
         .setPlaceholder('Pick a rough budget (flights + hotel)')
         .addOptions(
-          budgetBuckets.map(b =>
-            new StringSelectMenuOptionBuilder().setLabel(b.label).setValue(b.value),
-          ),
+          BUDGET_BUCKETS.map(b => new StringSelectMenuOptionBuilder().setLabel(b.label).setValue(b.value)),
         );
-
-      const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(budgetSelect);
-      const reply = "What's your rough total budget (including flights)?";
-      await message.reply({ content: reply, components: [row] });
+      const reply = `${intro}**What's your rough total budget, including flights?** Only you see this.`;
+      await send({ content: reply, components: [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(budgetSelect)] });
       appendMessage(member.id, 'out', reply);
-      sentMessages.push(reply);
+      return;
     }
 
-    // --- Dates: plain-text prompt with canonical example ---
-    if (sentMessages.length === 0) {
-      const reply = FALLBACK_TEMPLATES.rephraseRequest();
-      await message.reply(reply);
-      appendMessage(member.id, 'out', reply);
+    // --- Step 3: dates (free text, finished without AI if needed) ---
+    const reply = `${intro}Last one: **any dates you can't travel?** Reply **none**, or something like "can't do Dec 24–25".`;
+    await send(reply);
+    appendMessage(member.id, 'out', reply);
+  }
+
+  /**
+   * Finish intake for a member whose city and budget are known, using their
+   * dates answer as-is. "none"/"anytime" means no blocked dates; anything else
+   * is saved to raw_notes (not parsed) so nothing they said is lost.
+   */
+  private async _finishIntakeWithoutAI(
+    member: import('../db/queries/members.js').Member,
+    trip: Trip,
+    existing: Constraints,
+    text: string,
+    send: (payload: string | Record<string, unknown>) => Promise<unknown>,
+  ): Promise<void> {
+    const input = constraintsInputFromRow(member.id, existing);
+    input.needs_followup = JSON.stringify([]);
+    let reply: string;
+    if (NO_DATES_RE.test(text)) {
+      reply = FALLBACK_TEMPLATES.intakeDone();
+    } else {
+      input.raw_notes = [existing.raw_notes, `dates (unparsed): ${text}`].filter(Boolean).join('\n');
+      reply = `Noted. I couldn't read exact dates from that, so I saved your note as written. ${FALLBACK_TEMPLATES.intakeDone()}`;
     }
+    upsertConstraints(input);
+    markIntakeDone(member.id);
+    await send(reply);
+    appendMessage(member.id, 'out', reply);
+    await this._checkAdvanceToOptions(trip);
+    await this._updateTripCard(trip);
+  }
+
+  // ---- applyFallbackChoice ---------------------------------------------------
+
+  async applyFallbackChoice(params: FallbackChoiceParams): Promise<void> {
+    const { memberId, field, value, discordUserId, interaction } = params;
+
+    const member = getMemberById(memberId);
+    if (!member || member.discord_user_id !== discordUserId || member.withdrawn) {
+      await interaction.followUp({ content: "This menu isn't for you, or you've left the trip." }).catch(() => {});
+      return;
+    }
+    const trip = getTripById(member.trip_id);
+    if (!trip || trip.status !== 'intake') {
+      await interaction.editReply({ content: FALLBACK_TEMPLATES.constraintsLocked(), components: [] });
+      return;
+    }
+
+    const existing = getConstraintsByMemberId(member.id);
+    const input = constraintsInputFromRow(member.id, existing);
+    let confirm: string;
+
+    if (field === 'city') {
+      if (!knownIataCodes().includes(value)) {
+        await interaction.followUp({ content: "I don't know that city. Please pick one from the list." });
+        return;
+      }
+      input.home_city = value;
+      confirm = `✅ Flying from **${cityLabel(value)}**.`;
+    } else {
+      if (value === 'skip') {
+        input.budget_usd = null;
+        input.budget_preference = BUDGET_NOT_SHARED;
+        confirm = "✅ No problem, we'll plan without a budget for you.";
+      } else {
+        const amount = Number(value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          await interaction.followUp({ content: 'Please pick a budget from the list.' });
+          return;
+        }
+        input.budget_usd = amount;
+        input.budget_includes_flight = 1;
+        if (input.budget_preference === BUDGET_NOT_SHARED) input.budget_preference = null;
+        const label = BUDGET_BUCKETS.find(b => b.value === value)?.label ?? `$${amount}`;
+        confirm = `✅ Budget: **${label}**, including flights.`;
+      }
+    }
+
+    upsertConstraints(input);
+    appendMessage(member.id, 'in', `[menu] ${field}: ${value}`);
+
+    // Replace the menu with a confirmation so it can't be used twice
+    await interaction.editReply({ content: confirm, components: [] });
+
+    // Ask the next question in the same DM
+    const dm = await interaction.user.createDM();
+    await this._sendStructuredIntakeFallback(member, (p) => dm.send(p as any), false);
+    await this._updateTripCard(trip);
   }
 
   private async _findActiveMemberInIntake(discordUserId: string) {
@@ -873,7 +994,11 @@ export class TripServiceImpl implements TripService {
     });
 
     // Build options array — use AI trade-off text if available, else fallback
-    const finalOptions: OptionInput[] = topFive.slice(0, proposed?.options.length ?? 2).map((s, i) => {
+    if (!proposed) console.error(`[TripService] propose() failed for trip ${trip.id}; using plain trade-off text`);
+    const optionCount = Math.min(3, topFive.length, Math.max(2, proposed?.options.length ?? 3));
+    const shown = topFive.slice(0, optionCount);
+    const cheapestTotal = Math.min(...shown.map(o => o.estGroupTotalUsd));
+    const finalOptions: OptionInput[] = shown.map((s, i) => {
       const rank = i + 1;
       const aiOpt = proposed?.options.find(o => o.hotel_id === s.hotel.id || o.rank === rank);
       return {
@@ -886,7 +1011,7 @@ export class TripServiceImpl implements TripService {
         unit_count:     s.unitCount,
         nights,
         est_total_usd:  s.estGroupTotalUsd,
-        tradeoff_text:  aiOpt?.tradeoff_text ?? `Option ${rank}: ${s.hotel.area} area, ~$${s.estGroupTotalUsd} group total.`,
+        tradeoff_text:  aiOpt?.tradeoff_text ?? plainTradeoff(s.hotel, s.estGroupTotalUsd, cheapestTotal),
       };
     });
 
@@ -905,8 +1030,10 @@ export class TripServiceImpl implements TripService {
       });
     });
 
-    // Post options to group channel
-    await this._postOptionsToChannel(trip, finalOptions, members, nothingFits);
+    // Post options to group channel, then open the vote. If the post failed,
+    // stay in 'options' so the organiser can retry with /advance.
+    const posted = await this._postOptionsToChannel(trip, finalOptions, members, nothingFits);
+    if (posted) this._openVoting(trip);
 
     // DM each member their personal budget line
     for (const m of members) {
@@ -925,10 +1052,18 @@ export class TripServiceImpl implements TripService {
     }
   }
 
-  private async _postOptionsToChannel(trip: Trip, options: OptionInput[], members: any[], nothingFitsEveryone = false): Promise<void> {
+  /** Switch a trip to 'voting' and start the vote deadline (stored, so it survives restarts). */
+  private _openVoting(trip: Trip): void {
+    updateTripStatus(trip.id, 'voting');
+    const voteDeadline = Date.now() + VOTE_WINDOW_MS;
+    updateTripDeadline(trip.id, voteDeadline);
+    this.scheduler.scheduleVoteDeadline(trip.id, voteDeadline);
+  }
+
+  private async _postOptionsToChannel(trip: Trip, options: OptionInput[], members: any[], nothingFitsEveryone = false): Promise<boolean> {
     try {
       const channel = await this.client.channels.fetch(trip.channel_id) as TextBasedChannel | null;
-      if (!channel) return;
+      if (!channel) return false;
 
       const membersPrivate: MemberPrivate[] = members.map(m => {
         const c = getConstraintsByMemberId(m.id);
@@ -955,11 +1090,13 @@ export class TripServiceImpl implements TripService {
       const budgetNote = nothingFitsEveryone
         ? '\n\n> 💬 None of these fit everyone\'s stated budget — these are the closest available options. Each person\'s DM has their exact numbers.'
         : '';
-      const content = `🗳️ **Options for your trip to ${trip.destination}:**\n\n${lines.join('\n\n')}${budgetNote}\n\nVote below (your choice is private — the channel only shows the tally).`;
+      const content = `🗳️ **Options for your trip to ${destinationName(trip.destination)}:**\n\n${lines.join('\n\n')}${budgetNote}\n\nVote below (your choice is private — the channel only shows the tally).`;
 
-      await safeChannelSend(channel, { content, components: [rows] }, membersPrivate);
+      const sent = await safeChannelSend(channel, { content, components: [rows] }, membersPrivate);
+      return sent !== null;
     } catch (err) {
       console.error('[TripService] Failed to post options to channel:', err);
+      return false;
     }
   }
 
@@ -1104,6 +1241,76 @@ export class TripServiceImpl implements TripService {
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** How long a vote stays open after options are posted. */
+const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** "LAX" -> "Los Angeles" (falls back to the code). */
+function destinationName(code: string): string {
+  return placeName(code);
+}
+
+/** Trade-off line used when the AI can't write one. Never repeats the total. */
+function plainTradeoff(hotel: Hotel, total: number, cheapest: number): string {
+  const price = total === cheapest
+    ? 'The cheapest of these options'
+    : `About $${Math.round(total - cheapest)} more than the cheapest option`;
+  const tags = (hotel.tags ?? []).slice(0, 3).join(', ');
+  return tags ? `${price}; good for ${tags}.` : `${price}.`;
+}
+
+// ---------------------------------------------------------------------------
+// Structured-fallback helpers
+// ---------------------------------------------------------------------------
+
+const BUDGET_NOT_SHARED = 'not_shared';
+
+const BUDGET_BUCKETS = [
+  { label: 'Under $1,000',       value: '900'  },
+  { label: '$1,000 – $1,500',    value: '1250' },
+  { label: '$1,500 – $2,000',    value: '1750' },
+  { label: '$2,000 – $3,000',    value: '2500' },
+  { label: 'Over $3,000',        value: '3500' },
+  { label: "I'd rather not say", value: 'skip' },
+] as const;
+
+/** "none", "no", "anytime", "flexible"... = no blocked dates. */
+const NO_DATES_RE = /^\s*(none|no|nope|nothing|n\/a|na|any ?time|any ?date|all good|i'?m flexible|flexible|whenever)\b/i;
+
+function budgetCollected(row: Constraints | undefined): boolean {
+  return !!row && (row.budget_usd != null || row.budget_preference != null);
+}
+
+const knownIataCodes = knownAirports;
+const cityLabel      = airportName;
+
+/** The "pick your departure city" menu for one member. */
+function citySelectRow(memberId: number): ActionRowBuilder<StringSelectMenuBuilder> {
+  const select = new StringSelectMenuBuilder()
+    .setCustomId(`fallback_city:${memberId}`)
+    .setPlaceholder('Pick your departure city')
+    .addOptions(knownAirports().map(code =>
+      new StringSelectMenuOptionBuilder().setLabel(airportName(code)).setValue(code)));
+  return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
+}
+
+/** Full ConstraintsInput from an existing row (or empty defaults). */
+function constraintsInputFromRow(memberId: number, row: Constraints | undefined): ConstraintsInput {
+  return {
+    member_id:              memberId,
+    home_city:              row?.home_city ?? null,
+    hard_unavailable:       row?.hard_unavailable ?? JSON.stringify([]),
+    soft_unavailable:       row?.soft_unavailable ?? JSON.stringify([]),
+    budget_usd:             row?.budget_usd ?? null,
+    budget_stretch_usd:     row?.budget_stretch_usd ?? null,
+    budget_includes_flight: row?.budget_includes_flight ?? 1,
+    budget_preference:      row?.budget_preference ?? null,
+    wants:                  row?.wants ?? JSON.stringify([]),
+    avoid:                  row?.avoid ?? JSON.stringify([]),
+    needs_followup:         row?.needs_followup ?? JSON.stringify([]),
+    raw_notes:              row?.raw_notes ?? null,
+  };
+}
+
 function constraintsRowToPartial(row: any): Partial<UnderstandResult> {
   return {
     home_city:              row.home_city ?? null,
@@ -1120,10 +1327,3 @@ function constraintsRowToPartial(row: any): Partial<UnderstandResult> {
   };
 }
 
-function buildFollowUpPrompt(result: UnderstandResult): string | null {
-  if (!result.home_city) return FALLBACK_TEMPLATES.intakeCity();
-  if (result.needs_followup.includes('budget')) return FALLBACK_TEMPLATES.intakeBudget();
-  if (result.needs_followup.includes('dates')) return FALLBACK_TEMPLATES.intakeDates();
-  if (result.wants.length === 0) return FALLBACK_TEMPLATES.intakeWants();
-  return null;
-}

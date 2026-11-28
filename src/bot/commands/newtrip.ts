@@ -3,14 +3,16 @@ import {
   type ChatInputCommandInteraction,
 } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
+import { destinationChoices } from '../../data/places.js';
 
 export const data = new SlashCommandBuilder()
   .setName('newtrip')
   .setDescription('Start a new group trip')
   .addStringOption(opt =>
     opt.setName('destination')
-      .setDescription('Destination code or name (e.g. TYO or LAX)')
-      .setRequired(true),
+      .setDescription('Where the group is going')
+      .setRequired(true)
+      .addChoices(...destinationChoices()),
   )
   .addStringOption(opt =>
     opt.setName('dates')
@@ -32,7 +34,7 @@ export async function execute(
     return;
   }
 
-  const destination = interaction.options.getString('destination', true).toUpperCase();
+  const destination = interaction.options.getString('destination', true);
   const roughDates  = interaction.options.getString('dates')    ?? null;
   const deadlineStr = interaction.options.getString('deadline') ?? null;
 

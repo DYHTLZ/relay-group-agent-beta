@@ -159,3 +159,5 @@ vite.config.ts.timestamp-*
 .env
 *.db
 relay-data.json
+*.db-shm
+*.db-wal
