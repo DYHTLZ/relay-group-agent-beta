@@ -136,6 +136,7 @@ function makeMockScheduler(): Scheduler {
 
 function makeStubLLM(result: UnderstandResult | null = null): LLM {
   return {
+    warmup:     vi.fn().mockResolvedValue(undefined),
     understand: vi.fn().mockResolvedValue(result),
     propose:    vi.fn().mockResolvedValue(null),
     speak:      vi.fn().mockResolvedValue(null),

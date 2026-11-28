@@ -27,6 +27,9 @@ interface OllamaChatRequest {
   messages: OllamaChatMessage[];
   format: 'json';
   stream: false;
+  /** Keep the model loaded in memory for this many seconds after the call.
+   *  -1 = keep forever (until the next restart or explicit unload).  */
+  keep_alive: number;
   options?: { temperature: number };
 }
 
@@ -45,6 +48,7 @@ async function ollamaChat(
     messages,
     format: 'json',
     stream: false,
+    keep_alive: -1,          // keep model hot until restart
     options: { temperature: 0 },
   };
 
@@ -119,11 +123,20 @@ export class OllamaLLM implements LLM {
             content: `Your response failed validation: ${result.error.message}. Please return valid JSON matching the schema.`,
           });
         } else {
-          console.error('[OllamaLLM] understand() failed Zod on retry:', result.error.message);
+          console.error('[OllamaLLM] understand() Zod failed on retry — switching to structured fallback.');
+          console.error('[OllamaLLM] Zod error:', result.error.message);
+          console.error('[OllamaLLM] Raw model output:', raw.slice(0, 500));
         }
       } catch (err) {
-        console.error(`[OllamaLLM] understand() attempt ${attempt + 1} error:`, err);
-        if (attempt === 1) return null;
+        const isTimeout = err instanceof Error && err.name === 'AbortError';
+        console.error(
+          `[OllamaLLM] understand() attempt ${attempt + 1} ${isTimeout ? 'TIMED OUT' : 'errored'}:`,
+          isTimeout ? `exceeded ${this.timeoutMs}ms` : err,
+        );
+        if (attempt === 1) {
+          console.error('[OllamaLLM] Both attempts failed — switching to structured fallback.');
+          return null;
+        }
       }
     }
     return null;
@@ -182,6 +195,31 @@ export class OllamaLLM implements LLM {
     } catch (err) {
       console.error('[OllamaLLM] speak() error:', err);
       return null;
+    }
+  }
+
+  /**
+   * Send a small warm-up request so the model is loaded before the first real
+   * message arrives.  Uses a 60-second timeout (cold load can take ~30 s).
+   * Never throws — a failed warmup is logged but the bot continues.
+   */
+  async warmup(): Promise<void> {
+    const WARMUP_TIMEOUT_MS = 60_000;
+    console.log(`[OllamaLLM] Warming up model "${this.model}"…`);
+    try {
+      await ollamaChat(
+        this.baseUrl,
+        this.model,
+        [{ role: 'user', content: 'Reply with exactly: {}' }],
+        WARMUP_TIMEOUT_MS,
+      );
+      console.log('[OllamaLLM] Model warm and ready.');
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
+      console.warn(
+        `[OllamaLLM] Warmup ${isTimeout ? 'timed out after 60s' : 'failed'}:`,
+        isTimeout ? '(model may still be loading — first user message may be slow)' : err,
+      );
     }
   }
 }

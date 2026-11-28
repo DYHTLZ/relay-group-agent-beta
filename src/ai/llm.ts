@@ -26,6 +26,11 @@ export interface LLMSpeakInput {
 
 export interface LLM {
   /**
+   * Load the model at startup. Never throws; logs warnings on failure.
+   */
+  warmup(): Promise<void>;
+
+  /**
    * Parse a traveller's DM into structured constraints.
    * Retries once on Zod validation failure; on second failure returns null
    * (caller should use fallback / ask user to rephrase).

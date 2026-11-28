@@ -6,6 +6,8 @@
  */
 
 import { REST, Routes, Events, type Interaction, type Message } from 'discord.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { initDb } from './db/database.js';
 import { getTripsNeedingSchedule } from './db/queries/trips.js';
@@ -25,16 +27,48 @@ import { handleBookIt,    CUSTOM_ID_PREFIX as BOOK_PREFIX  } from './bot/interac
 import { handleDmMessage } from './bot/dm/intake.js';
 
 // ---------------------------------------------------------------------------
-// Env validation
+// Env validation — derive required names from .env.example, never log values
 // ---------------------------------------------------------------------------
 
-const REQUIRED_ENV = ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'DISCORD_GUILD_ID'] as const;
-for (const key of REQUIRED_ENV) {
-  if (!process.env[key]) {
-    console.error(`Missing required environment variable: ${key}`);
+function checkEnv(): void {
+  // Resolve .env.example from project root (cwd), not relative to the compiled
+  // file location, so this works both with tsx (src/) and node (dist/).
+  const examplePath = join(process.cwd(), '.env.example');
+
+  let exampleContent: string;
+  try {
+    exampleContent = readFileSync(examplePath, 'utf8');
+  } catch {
+    // .env.example not readable — fall through to hard-coded minimum check below
+    exampleContent = '';
+  }
+
+  // Parse every KEY= line in .env.example.
+  // Skip full-line comments, blank lines, and lines marked "# optional".
+  const requiredFromExample = exampleContent
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('#'))
+    .filter(line => !line.includes('# optional'))
+    .map(line => line.split('=')[0].trim())
+    .filter(Boolean);
+
+  // Always require the three Discord vars even if .env.example is missing
+  const required = requiredFromExample.length > 0
+    ? requiredFromExample
+    : ['DISCORD_TOKEN', 'DISCORD_CLIENT_ID', 'DISCORD_GUILD_ID'];
+
+  const missing = required.filter(key => !process.env[key]);
+
+  if (missing.length > 0) {
+    console.error('Missing required environment variable(s):');
+    for (const key of missing) console.error(`  ${key}`);
+    console.error('\nCopy .env.example to .env and fill in the values.');
     process.exit(1);
   }
 }
+
+checkEnv();
 
 const TOKEN    = process.env.DISCORD_TOKEN!;
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID!;
@@ -86,6 +120,8 @@ client.once(Events.ClientReady, async (c) => {
   console.log(`[Bot] Logged in as ${c.user.tag}`);
   await registerCommands();
   restoreSchedules();
+  // Fire-and-forget: warm up the model so the first DM doesn't time out.
+  void llm.warmup();
 });
 
 /**
