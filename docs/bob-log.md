@@ -135,7 +135,7 @@ entry below says so.
   - Which answers are still missing is now decided by code, not the model.
   - New tests feed Granite's actual wrong answers through the fixes, plus 8 phrasings that were
     not in the eval, to check the rules aren't only fitted to those 10 messages. 130 tests passing.
-- **Next:** re-run `npm run eval` and record the new score.
+- **Next:** re-run `npm run eval` and record the new score. (New score 48/48, all passed.)
 
 ### 2026-11-28 · M3 · Dates for everyone, live vote count, vote reminders (Claude)
 - **Tool:** Claude
