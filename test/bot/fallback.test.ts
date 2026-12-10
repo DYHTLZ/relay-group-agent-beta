@@ -160,7 +160,7 @@ describe('step-by-step intake when the AI is down', () => {
 
     // 1. Free text the AI can't read -> city menu
     const replies: unknown[] = [];
-    await svc.handleDmIntake({ discordUserId: 'user-alice', text: 'Chicago', message: dmMessage('Chicago', replies) as any });
+    await svc.handleDmIntake({ discordUserId: 'user-alice', text: 'hmm let me think', message: dmMessage('hmm let me think', replies) as any });
     expect(customIdOf(replies[0])).toBe(`fallback_city:${member.id}`);
 
     // 2. Pick ORD -> confirmation, then budget menu by DM
