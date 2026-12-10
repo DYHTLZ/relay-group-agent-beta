@@ -18,6 +18,7 @@ import {
   type Message as DiscordMessage,
   type Client,
   type TextBasedChannel,
+  MessageFlags,
 } from 'discord.js';
 
 import { assertTransition, decideIntakeAdvance, type TripStatus } from './stateMachine.js';
@@ -42,6 +43,7 @@ import type { ScoredHotelOption } from '../ai/prompts.js';
 
 import type { Scheduler } from '../scheduler/scheduler.js';
 import { mergeConstraints, nextIntakeStep, OPTIONAL_QUESTION } from './intake.js';
+import { quickRead } from '../ai/quickRead.js';
 import { resolveDestination, destinationName as placeName, knownAirports, airportName, airportList } from '../data/places.js';
 
 import hotelsData   from '../../data/hotels.json' with { type: 'json' };
@@ -395,7 +397,7 @@ export class TripServiceImpl implements TripService {
     try { await (message.channel as any)?.sendTyping?.(); } catch {}
 
     // Try AI understand(); fall back to asking the member to rephrase
-    const result = await this.llm.understand({
+    const aiResult = await this.llm.understand({
       userMessage:      text,
       knownConstraints,
       recentMessages:   history,
@@ -406,6 +408,10 @@ export class TripServiceImpl implements TripService {
         airports:        airportList(),
       },
     });
+
+    // If the AI is unavailable, plain code still reads a clear city, budget or wishes
+    const result = aiResult ?? quickRead(text);
+    if (!aiResult && result) console.warn(`[TripService] AI unavailable; read member ${member.id}'s message with the plain-code reader`);
 
     if (!result) {
       // Second failure (understand() already retried once internally).
@@ -1149,7 +1155,7 @@ export class TripServiceImpl implements TripService {
     await this._updateTripCard(trip);
     await params.interaction.followUp({
       content: '🧪 **Demo trip ready.** Four sample travellers have already answered. Press **Join trip** to be the fifth, answer in DMs, and the options will post when you finish. The sample travellers split their votes, so yours decides. End it any time with /endtrip.',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }).catch(() => {});
   }
 

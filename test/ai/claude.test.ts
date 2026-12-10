@@ -36,7 +36,8 @@ describe('ClaudeLLM', () => {
     expect(r?.hard_unavailable).toEqual([['2026-12-18', '2026-12-18']]);   // date rule fixed the boundary
     const req = create.mock.calls[0][0];
     expect(req.model).toBe('claude-haiku-5-5');
-    expect(req.tool_choice).toEqual({ type: 'tool', name: 'record_constraints' });
+    expect(req.tool_choice).toEqual({ type: 'auto' });   // forced tool_choice isn't supported by every model
+    expect(req.system).toContain('record_constraints tool');
     expect(req.tools[0].input_schema.required).toContain('home_city');
   });
 
@@ -64,6 +65,14 @@ describe('ClaudeLLM', () => {
     const r = await llm.propose({ destination: 'Tokyo', nights: 5, groupSize: 3, constraints: [],
       scoredOptions: [{ hotel_id: 'tyo-03' }, { hotel_id: 'tyo-04' }] as any });
     expect(r?.options.map(o => o.hotel_id)).toEqual(['tyo-03', 'tyo-04']);
+  });
+
+  it('reads JSON from a text reply when the model skips the tool', async () => {
+    const create = vi.fn().mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: '```json\n' + JSON.stringify(good) + '\n```' }] });
+    const llm = new ClaudeLLM('k', 'm', 20_000, { messages: { create } } as any);
+    const r = await llm.understand({ userMessage: 'chicago, 1500', knownConstraints: null, recentMessages: [] });
+    expect(r?.home_city).toBe('ORD');
+    expect(r?.budget_usd).toBe(1500);
   });
 
   it('createLLM picks Claude when an API key is set', () => {

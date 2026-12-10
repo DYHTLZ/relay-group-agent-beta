@@ -23,19 +23,28 @@ export class ClaudeLLM implements LLM {
     this.client = client ?? new Anthropic({ apiKey, timeout: timeoutMs, maxRetries: 2 });
   }
 
-  /** One forced-tool call; returns the tool input (the structured answer). */
-  private async call(system: string, messages: Msg[], toolName: string, schema: object, maxTokens = 1024): Promise<{ input: unknown; id: string }> {
+  /**
+   * One call that asks Claude to answer through a single tool whose input
+   * schema is the exact answer format. Some models don't allow forcing a tool
+   * (tool_choice "tool"), so we offer it with tool_choice "auto" and say in the
+   * system prompt to call it. If Claude answers in text instead, we read the
+   * JSON from the text. Every answer is validated afterwards either way.
+   */
+  private async call(system: string, messages: Msg[], toolName: string, schema: object, maxTokens = 1024): Promise<{ input: unknown; id: string | null }> {
     const res = await this.client.messages.create({
       model: this.model,
       max_tokens: maxTokens,
-      system,
+      system: `${system}\n\nAlways answer by calling the ${toolName} tool exactly once, with no other text.`,
       messages,
       tools: [{ name: toolName, description: 'Return the answer in this exact structure.', input_schema: schema as Anthropic.Tool.InputSchema }],
-      tool_choice: { type: 'tool', name: toolName },
+      tool_choice: { type: 'auto' },
     });
     const block = res.content.find(b => b.type === 'tool_use');
-    if (!block || block.type !== 'tool_use') throw new Error(`no ${toolName} tool call in reply (stop_reason: ${res.stop_reason})`);
-    return { input: block.input, id: block.id };
+    if (block && block.type === 'tool_use') return { input: block.input, id: block.id };
+    const text = res.content.filter(b => b.type === 'text').map(b => (b as Anthropic.TextBlock).text).join('\n');
+    const json = extractJson(text);
+    if (json !== undefined) return { input: json, id: null };
+    throw new Error(`no ${toolName} tool call or JSON in reply (stop_reason: ${res.stop_reason})`);
   }
 
   async understand(input: LLMUnderstandInput): Promise<UnderstandResult | null> {
@@ -47,8 +56,13 @@ export class ClaudeLLM implements LLM {
         const done = finishUnderstand(raw, input);
         if (done.ok) return done.value;
         console.error(`[ClaudeLLM] understand() validation failed (attempt ${attempt + 1}):`, done.error);
-        messages.push({ role: 'assistant', content: [{ type: 'tool_use', id, name: 'record_constraints', input: raw as Record<string, unknown> }] });
-        messages.push({ role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content: `Validation failed: ${done.error}. Call the tool again with valid values.` }] });
+        if (id) {
+          messages.push({ role: 'assistant', content: [{ type: 'tool_use', id, name: 'record_constraints', input: raw as Record<string, unknown> }] });
+          messages.push({ role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content: `Validation failed: ${done.error}. Call the tool again with valid values.` }] });
+        } else {
+          messages.push({ role: 'assistant', content: JSON.stringify(raw) });
+          messages.push({ role: 'user', content: `Validation failed: ${done.error}. Call the record_constraints tool with valid values.` });
+        }
       } catch (err) {
         console.error(`[ClaudeLLM] understand() attempt ${attempt + 1} errored:`, errText(err));
       }
@@ -95,6 +109,13 @@ export class ClaudeLLM implements LLM {
       console.error('[ClaudeLLM] Check ANTHROPIC_API_KEY and CLAUDE_MODEL. Until fixed, DMs use the step-by-step menus.');
     }
   }
+}
+
+/** The first JSON object in a text reply (with or without a ```json fence). */
+function extractJson(text: string): unknown {
+  const start = text.indexOf('{'), end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return undefined;
+  try { return JSON.parse(text.slice(start, end + 1)); } catch { return undefined; }
 }
 
 function errText(err: unknown): string {

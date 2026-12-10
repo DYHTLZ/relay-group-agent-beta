@@ -218,3 +218,24 @@ entry below says so.
   intent), so channel messages never reached it and it stayed silent.
 - **What changed:** if someone @mentions the bot in a channel, it now replies that answers are
   private and go by DM, and how to join. Everything else in channels is still ignored.
+
+### 2026-12-09 · Fix · Answers ignored when the AI call fails (Claude)
+- **Tool:** Claude
+- **Problem found in live testing:** "I'll fly from chicago, budget 4000-5000…" got "I had trouble
+  reading that" and the city menu, meaning the AI call returned nothing.
+- **What changed:** when the AI is unavailable, a plain-code reader (`src/ai/quickRead.ts`) now
+  picks out a known home city, a budget (including ranges like 4000-5000 and "1.5k") and common
+  wishes, so clear answers still go through. Menus only appear when nothing can be read.
+  The AI failure itself is logged with its exact cause. 197 tests passing.
+
+### 2026-12-09 · Fix · Claude API rejected every call (Claude)
+- **Tool:** Claude
+- **Problem found in live testing (Railway logs):** every AI call failed with
+  `400 tool_choice: type "tool" and "any" are not supported for this model`, so every DM fell
+  back to the menus.
+- **Cause:** the Claude provider forced a specific tool to get structured answers; this model
+  doesn't allow forcing a tool.
+- **What changed:** the tool is now offered with `tool_choice: auto` and the system prompt says to
+  call it; if the model answers in text instead, the JSON is read from the text. All answers are
+  still validated. Also replaced Discord's deprecated `ephemeral: true` option with
+  `flags: MessageFlags.Ephemeral` (the warning in the logs). 198 tests passing.

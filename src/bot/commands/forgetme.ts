@@ -1,6 +1,7 @@
 import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
+  MessageFlags,
 } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 
@@ -13,7 +14,7 @@ export async function execute(
   tripService: TripService,
 ): Promise<void> {
   // /forgetme works from a DM or a guild channel
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   await tripService.forgetMember({
     discordUserId: interaction.user.id,
     channelId:     interaction.channelId ?? undefined,

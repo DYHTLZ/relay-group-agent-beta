@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { ButtonInteraction } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 
@@ -14,12 +15,12 @@ export async function handleBookIt(
 ): Promise<void> {
   const tripId = parseInt(interaction.customId.split(':')[1], 10);
   if (isNaN(tripId)) {
-    await interaction.reply({ content: 'Invalid booking button.', ephemeral: true });
+    await interaction.reply({ content: 'Invalid booking button.', flags: MessageFlags.Ephemeral });
     return;
   }
 
   // Acknowledge immediately — DM sent asynchronously
-  await interaction.reply({ content: '📬 Sending your mock booking quote by DM!', ephemeral: true });
+  await interaction.reply({ content: '📬 Sending your mock booking quote by DM!', flags: MessageFlags.Ephemeral });
 
   await tripService.sendMockBooking({
     tripId,

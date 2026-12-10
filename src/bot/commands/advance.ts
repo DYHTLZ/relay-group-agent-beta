@@ -2,6 +2,7 @@ import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
   PermissionFlagsBits,
+  MessageFlags,
 } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 
@@ -14,11 +15,11 @@ export async function execute(
   tripService: TripService,
 ): Promise<void> {
   if (!interaction.channelId) {
-    await interaction.reply({ content: 'Could not determine the channel.', ephemeral: true });
+    await interaction.reply({ content: 'Could not determine the channel.', flags: MessageFlags.Ephemeral });
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   await tripService.advanceTrip({
     channelId:    interaction.channelId,
     requesterId:  interaction.user.id,

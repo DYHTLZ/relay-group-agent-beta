@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { ButtonInteraction } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 
@@ -18,11 +19,11 @@ export async function handleCastVote(
   const optionRank = parseInt(parts[2], 10);
 
   if (isNaN(tripId) || isNaN(optionRank)) {
-    await interaction.reply({ content: 'Invalid vote button.', ephemeral: true });
+    await interaction.reply({ content: 'Invalid vote button.', flags: MessageFlags.Ephemeral });
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   await tripService.castVote({
     tripId,

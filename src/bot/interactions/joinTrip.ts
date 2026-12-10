@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import type { ButtonInteraction, GuildMember } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 
@@ -14,7 +15,7 @@ export async function handleJoinTrip(
 ): Promise<void> {
   const tripCode = interaction.customId.slice(CUSTOM_ID_PREFIX.length);
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   // Server nickname is only available on a GuildMember (not a plain User)
   const guildMember = interaction.member as GuildMember | null;

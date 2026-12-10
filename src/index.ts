@@ -5,7 +5,7 @@
  * wires all event handlers, then logs in.
  */
 
-import { REST, Routes, Events, type Interaction, type Message } from 'discord.js';
+import { REST, Routes, Events, type Interaction, type Message, MessageFlags } from 'discord.js';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
@@ -197,7 +197,7 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
     if ('reply' in interaction && typeof (interaction as any).reply === 'function') {
       try {
         const i = interaction as any;
-        const payload = { content: 'Something went wrong. Please try again.', ephemeral: true };
+        const payload = { content: 'Something went wrong. Please try again.', flags: MessageFlags.Ephemeral };
         if (i.deferred || i.replied) await i.followUp(payload);
         else await i.reply(payload);
       } catch {}

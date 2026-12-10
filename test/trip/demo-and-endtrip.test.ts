@@ -65,7 +65,7 @@ describe('/demo', () => {
     expect(members).toHaveLength(4);
     expect(members.every(m => m.intake_done === 1)).toBe(true);
     expect(getTripById(trip.id)!.status).toBe('intake');
-    expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ ephemeral: true }));
+    expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: 64 }));
   });
 
   it('runs the whole flow solo: dates, split sample votes, your vote decides, quote for the real winner', async () => {

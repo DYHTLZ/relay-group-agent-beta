@@ -2,6 +2,7 @@ import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
   type AutocompleteInteraction,
+  MessageFlags,
 } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
 import { searchDestinations } from '../../data/places.js';
@@ -27,7 +28,7 @@ export async function execute(
   tripService: TripService,
 ): Promise<void> {
   if (!interaction.guildId || !interaction.channelId) {
-    await interaction.reply({ content: 'This command must be used in a server channel.', ephemeral: true });
+    await interaction.reply({ content: 'This command must be used in a server channel.', flags: MessageFlags.Ephemeral });
     return;
   }
   await interaction.deferReply();
