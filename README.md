@@ -34,6 +34,7 @@ The AI reads and writes language; plain code makes every calculation and decisio
 | Step | Done by |
 | --- | --- |
 | Read a traveller's message into structured constraints | **IBM Granite** (JSON schema enforced, then validated with Zod) |
+| Flag impossible days, past dates, unrealistic budgets, contradictions | **AI first**, then **code double-checks** (code decides what is saved) |
 | Turn city names into airports, work out date ranges ("back by the 28th") | Code |
 | Merge answers, decide the next question | Code |
 | Find dates nobody is blocked on, score hotels against budgets and wants | Code |

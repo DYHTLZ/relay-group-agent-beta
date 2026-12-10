@@ -14,6 +14,8 @@ export interface UnderstandContext {
   tripDates: string | null;
   /** Home airports we have flight prices for. */
   airports: Array<{ code: string; names: string[] }>;
+  /** Rough prices for this destination, so the AI can judge whether a budget is realistic. */
+  prices?: { cheapestStayPerPersonNight: number; roundTripFareFrom: Record<string, number> };
 }
 
 export function buildUnderstandSystemPrompt(ctx?: UnderstandContext): string {
@@ -44,7 +46,8 @@ Return exactly one JSON object with ALL of these fields:
   "wants": [string, ...],
   "avoid": [string, ...],
   "needs_followup": [string, ...],
-  "raw_notes": string
+  "raw_notes": string,
+  "issues": [{"type": string, "detail": string, "question": string}, ...]
 }
 
 Field rules:
@@ -60,12 +63,23 @@ Field rules:
 - needs_followup: any of "home_city", "budget" that are still unknown after this message and the known constraints.
 - raw_notes: the traveller's message, copied.
 
+Check the message before you answer, and list every problem in "issues" (an empty list if there are none). Each issue has a type, a short "detail", and a "question": one friendly sentence to the traveller asking them to fix it, in plain words.
+- impossible_date: a day that does not exist (for example Dec 34, Feb 30, the 32nd). Never turn it into a different real date, and leave it out of the date lists.
+- past_date: a date that is before today.
+- outside_trip: a date outside the trip dates, so it cannot matter.
+- unrealistic_budget: a budget that cannot cover the trip (use the prices below), or that is clearly a typo (like $5 or $5,000,000), or a stretch amount lower than the budget.
+- contradiction: things that cannot all be true (for example blocking every day of the trip, or two different home cities).
+- unclear: something important you could not read with confidence.
+Do not mention other travellers. Do not invent problems.${ctx?.prices ? `
+
+Prices for ${ctx.tripDestination} (rough, per person): cheapest stay about $${ctx.prices.cheapestStayPerPersonNight} a night; round-trip fares: ${Object.entries(ctx.prices.roundTripFareFrom).map(([k, v]) => `${k} $${v}`).join(', ')}. A trip is usually at least 3 nights.` : ''}
+
 Only use what THIS traveller said. Never guess other people's answers ("same as the others" tells you nothing).
 If known_constraints are given, return the full updated constraints: keep earlier values unless this message changes them. For a correction, return the corrected date lists in full.
 
 Example message: "from austin, can't do the 23rd, around $900 not counting flights, love museums"
 Example answer:
-{"intent":"answer","constraints_changed":true,"home_city":"AUS","hard_unavailable":[["2026-12-23","2026-12-23"]],"soft_unavailable":[],"budget_usd":900,"budget_stretch_usd":null,"budget_includes_flight":false,"budget_preference":null,"wants":["museums"],"avoid":[],"needs_followup":[],"raw_notes":"from austin, can't do the 23rd, around $900 not counting flights, love museums"}
+{"intent":"answer","constraints_changed":true,"home_city":"AUS","hard_unavailable":[["2026-12-23","2026-12-23"]],"soft_unavailable":[],"budget_usd":900,"budget_stretch_usd":null,"budget_includes_flight":false,"budget_preference":null,"wants":["museums"],"avoid":[],"needs_followup":[],"raw_notes":"from austin, can't do the 23rd, around $900 not counting flights, love museums","issues":[]}
 
 Respond with the JSON object only.`;
 }

@@ -239,3 +239,38 @@ entry below says so.
   call it; if the model answers in text instead, the JSON is read from the text. All answers are
   still validated. Also replaced Discord's deprecated `ephemeral: true` option with
   `flags: MessageFlags.Ephemeral` (the warning in the logs). 198 tests passing.
+
+### 2026-12-09 · Feature · Impossible dates and budgets (Claude)
+- **Tool:** Claude
+- **Why:** the bot accepted answers that can't be booked, like "Dec 34".
+- **What changed (plain code, `src/trip/validate.ts`):**
+  - **Days that don't exist** ("Dec 34", "Feb 30" outside a leap year, "12/34", "the 32nd",
+    "Dec 18–34"): the bot keeps the rest of the message (city, budget), saves none of its dates,
+    and asks which day was meant. This also stops the AI from quietly "correcting" Dec 34 to
+    another day. Impossible ISO dates are dropped during parsing too.
+  - **Past dates, and dates outside the trip**, are left out with a short explanation.
+  - **`/newtrip` dates** are checked: impossible days, dates in the past, an end before the
+    start, or a range over 90 days are rejected with an example of the right format.
+  - **Budgets:** under $50 or over $100,000, or a stretch amount below the budget, isn't saved
+    and is asked again. A budget below the cheapest possible 3-night trip from the traveller's
+    city (cheapest stay plus round-trip fare) is saved, with a private warning giving that amount.
+  - New tests in `test/trip/validate.test.ts`. 210 tests passing.
+
+### 2026-12-09 · Feature · AI check first, code double check (Claude)
+- **Tool:** Claude
+- **What changed:**
+  - The AI now checks every traveller message itself and returns an `issues` list with each
+    answer: impossible days, past dates, dates outside the trip, unrealistic budgets (it's given
+    the destination's cheapest stay and the fare from each home airport), contradictions, and
+    anything it couldn't read confidently. Each issue comes with a friendly question to ask.
+  - Code then double-checks (`reconcileIssues` in `src/trip/validate.ts`), and code always
+    decides what is saved:
+    - both flag the same problem → code's message, with exact figures, is shown;
+    - past and out-of-trip dates are pure arithmetic → an AI flag code can't confirm is dropped;
+    - an AI budget concern is shown only if code agrees the budget is tight;
+    - impossible days, contradictions and unclear answers the AI spots are shown, since code may
+      not recognise every phrasing (e.g. "the thirty-third of December"), and dates from that
+      message aren't trusted;
+    - code's own flags are always shown, including a new one: every day of the trip blocked.
+  - Each disagreement between the two checks is logged (`[Check] … AI flagged / missed …`).
+  - New tests in `test/trip/doublecheck.test.ts`. 221 tests passing.

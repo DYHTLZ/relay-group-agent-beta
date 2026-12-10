@@ -41,7 +41,10 @@ export function parseTripWindow(text: string | null | undefined, today: string):
   let y1 = m[5] ? Number(m[5]) : (m1 < tm ? ty + 1 : ty);
   let y2 = m2 < m1 ? y1 + 1 : y1;
   if (m[5] && m2 < m1) { y2 = Number(m[5]); y1 = y2 - 1; }
-  return { start: iso(y1, m1, Number(m[2])), end: iso(y2, m2, Number(m[4])) };
+  const start = iso(y1, m1, Number(m[2])), end = iso(y2, m2, Number(m[4]));
+  const real = (d: string) => { const [y, mo, da] = d.split('-').map(Number); return da >= 1 && da <= new Date(Date.UTC(y, mo, 0)).getUTCDate(); };
+  if (!real(start) || !real(end)) return null;   // "Dec 18–34" is not a trip window
+  return { start, end };
 }
 
 /** The date inside the trip window that falls on day-of-month `n`. */

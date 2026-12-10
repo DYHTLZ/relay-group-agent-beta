@@ -44,6 +44,7 @@ import type { ScoredHotelOption } from '../ai/prompts.js';
 import type { Scheduler } from '../scheduler/scheduler.js';
 import { mergeConstraints, nextIntakeStep, OPTIONAL_QUESTION } from './intake.js';
 import { quickRead } from '../ai/quickRead.js';
+import { findImpossibleDates, reviewDateRanges, checkTripWindow, cheapestTripCost, judgeBudget, formatIso, reconcileIssues, blocksWholeTrip, priceHints, type CodeFlag } from './validate.js';
 import { resolveDestination, destinationName as placeName, knownAirports, airportName, airportList } from '../data/places.js';
 
 import hotelsData   from '../../data/hotels.json' with { type: 'json' };
@@ -254,6 +255,14 @@ export class TripServiceImpl implements TripService {
     }
     const destination = resolved;
 
+    // Dates that can't be real ("Dec 18–34", in the past, ending before they start)
+    const today = new Date().toISOString().slice(0, 10);
+    const dateProblem = checkTripWindow(roughDates, parseTripWindow(roughDates, today), today);
+    if (dateProblem) {
+      await interaction.editReply(`Those trip dates don't work: ${dateProblem} Try something like "Dec 18–31".`);
+      return;
+    }
+
     // One active trip per channel, so /status, /advance and /forgetme are never ambiguous
     const active = getActiveTripByChannelId(channelId);
     if (active) {
@@ -406,11 +415,32 @@ export class TripServiceImpl implements TripService {
         tripDestination: placeName(trip.destination),
         tripDates:       trip.rough_dates,
         airports:        airportList(),
+        prices:          priceHints(trip.destination, getMembersForTrip(trip.id).filter(m => !m.withdrawn).length),
       },
     });
 
     // If the AI is unavailable, plain code still reads a clear city, budget or wishes
-    const result = aiResult ?? quickRead(text);
+    let result = aiResult ?? quickRead(text);
+
+    // A day that doesn't exist ("Dec 34", "Feb 30"): keep the rest of the
+    // message, but ignore its dates (the AI may have guessed a "nearby" day)
+    const today = new Date().toISOString().slice(0, 10);
+    // Code's own checks (the double check on the AI); each flag has a type
+    const flags: CodeFlag[] = [];
+    const impossible = findImpossibleDates(text, today);
+    if (impossible.length) {
+      flags.push({ type: 'impossible_date', message: `⚠️ ${impossible.join(' and ')} isn't a real date, so I didn't save any dates from that message. Which day did you mean?` });
+      if (result) result = { ...result, hard_unavailable: [], soft_unavailable: [] };
+    }
+    // The AI flagged a day that doesn't exist which code didn't recognise: don't trust any dates from it
+    if (result && !impossible.length && result.issues?.some(i => i.type === 'impossible_date')) {
+      result = { ...result, hard_unavailable: [], soft_unavailable: [] };
+    }
+    if (!result && impossible.length) {
+      await message.reply(flags[0].message);
+      appendMessage(member.id, 'out', flags[0].message);
+      return;
+    }
     if (!aiResult && result) console.warn(`[TripService] AI unavailable; read member ${member.id}'s message with the plain-code reader`);
 
     if (!result) {
@@ -439,6 +469,42 @@ export class TripServiceImpl implements TripService {
     // Merge with what we already knew (plain code, so nothing earlier is lost)
     const merged = mergeConstraints(knownConstraints, result);
 
+    // Dates already past or outside the trip can't affect it: drop them and say so
+    const window = parseTripWindow(trip.rough_dates, today);
+    for (const key of ['hard_unavailable', 'soft_unavailable'] as const) {
+      const { keep, past, outside } = reviewDateRanges(merged[key], today, window);
+      merged[key] = keep;
+      const fmt = (r: [string, string]) => r[0] === r[1] ? formatIso(r[0]) : `${formatIso(r[0])}–${formatIso(r[1])}`;
+      if (past.length) flags.push({ type: 'past_date', message: `${past.map(fmt).join(', ')} ${past.length === 1 ? 'is' : 'are'} already in the past, so I left ${past.length === 1 ? 'it' : 'them'} out.` });
+      if (outside.length && window) flags.push({ type: 'outside_trip', message: `${outside.map(fmt).join(', ')} ${outside.length === 1 ? 'is' : 'are'} outside the trip dates (${formatIso(window.start)}–${formatIso(window.end)}), so ${outside.length === 1 ? 'it' : 'they'} won't matter.` });
+    }
+
+    // Every day of the trip blocked: nothing can be planned
+    if (blocksWholeTrip(merged.hard_unavailable, window) && window) {
+      flags.push({ type: 'contradiction', message: `⚠️ That blocks every day of the trip (${formatIso(window.start)}–${formatIso(window.end)}). Which days can you actually do?` });
+    }
+
+    // Budget sanity: nonsense amounts are not saved; too-low ones are saved with a private warning
+    const groupSize = getMembersForTrip(trip.id).filter(m => !m.withdrawn).length;
+    const floor = cheapestTripCost(trip.destination, merged.home_city, groupSize, merged.budget_includes_flight);
+    if (result.budget_usd != null || result.budget_stretch_usd != null) {
+      const verdict = judgeBudget(merged.budget_usd, merged.budget_stretch_usd, floor, placeName(trip.destination));
+      if (verdict.kind === 'nonsense') {
+        merged.budget_usd = knownConstraints?.budget_usd ?? null;
+        merged.budget_stretch_usd = knownConstraints?.budget_stretch_usd ?? null;
+        flags.push({ type: 'unrealistic_budget', message: verdict.message });
+      } else if (verdict.kind === 'too_low') {
+        flags.push({ type: 'unrealistic_budget', message: verdict.message });
+      }
+    }
+
+    // Double check: combine the AI's flags with code's; code has the last word
+    const best = merged.budget_usd == null ? null : Math.max(merged.budget_usd, merged.budget_stretch_usd ?? 0);
+    const { notes, audit } = reconcileIssues(flags, aiResult?.issues ?? [], { best, floor });
+    for (const a of audit) {
+      if (a.ai !== a.code) console.info(`[Check] ${a.type}: AI ${a.ai ? 'flagged' : 'missed'}, code ${a.code ? 'flagged' : 'did not'} -> showed ${a.shown}`);
+    }
+
     // A city we have no flight prices for: ask them to pick the nearest airport
     let unknownCity: string | null = null;
     if (merged.home_city && !knownAirports().includes(merged.home_city)) {
@@ -461,7 +527,9 @@ export class TripServiceImpl implements TripService {
       raw_notes:              merged.raw_notes,
     });
 
-    const reply = (msg: string | Record<string, unknown>) => message.reply(msg as any);
+    const notePrefix = notes.length ? notes.join('\n') + '\n\n' : '';
+    const reply = (msg: string | Record<string, unknown>) => message.reply(
+      (typeof msg === 'string' ? notePrefix + msg : { ...msg, content: notePrefix + String((msg as any).content ?? '') }) as any);
 
     if (unknownCity) {
       const msg = `I don't have flight prices from **${unknownCity}** in our demo data yet. Pick the closest airport:`;

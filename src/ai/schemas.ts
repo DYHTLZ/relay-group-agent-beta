@@ -4,6 +4,9 @@ import { z } from 'zod';
 // understand() — parse a DM message into intent + constraints
 // ---------------------------------------------------------------------------
 
+/** Kinds of problem the AI can flag in a traveller's message. */
+export const ISSUE_TYPES = ['impossible_date', 'past_date', 'outside_trip', 'unrealistic_budget', 'contradiction', 'unclear'] as const;
+
 /** ISO date string e.g. "2026-12-24" */
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 
@@ -25,7 +28,15 @@ export const UnderstandSchema = z.object({
   avoid: z.array(z.string()),
   needs_followup: z.array(z.string()),
   raw_notes: z.string(),
+  /** Problems the AI noticed in this message (first check; code double-checks). */
+  issues: z.array(z.object({
+    type: z.enum(ISSUE_TYPES),
+    detail: z.string(),
+    question: z.string(),
+  })).optional(),
 });
+
+export type UnderstandIssue = NonNullable<z.infer<typeof UnderstandSchema>['issues']>[number];
 
 export type UnderstandResult = z.infer<typeof UnderstandSchema>;
 
@@ -84,11 +95,23 @@ export const UNDERSTAND_JSON_SCHEMA = {
     avoid:                  { type: 'array', items: { type: 'string' } },
     needs_followup:         { type: 'array', items: { type: 'string' } },
     raw_notes:              { type: 'string' },
+    issues: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          type:     { type: 'string', enum: [...ISSUE_TYPES] },
+          detail:   { type: 'string' },
+          question: { type: 'string' },
+        },
+        required: ['type', 'detail', 'question'],
+      },
+    },
   },
   required: [
     'intent', 'constraints_changed', 'home_city', 'hard_unavailable', 'soft_unavailable',
     'budget_usd', 'budget_stretch_usd', 'budget_includes_flight', 'budget_preference',
-    'wants', 'avoid', 'needs_followup', 'raw_notes',
+    'wants', 'avoid', 'needs_followup', 'raw_notes', 'issues',
   ],
 } as const;
 
@@ -128,6 +151,12 @@ export const SPEAK_JSON_SCHEMA = {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+/** "2026-12-34" or "2026-02-30" are dropped: they can't be booked. */
+function realDate(iso: string): boolean {
+  const [y, m, d] = iso.split('-').map(Number);
+  return m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
 /** 1500, "1500", "$1,500", "1.5k", "2k" -> integer dollars; anything else -> null. */
 export function parseMoney(v: unknown): number | null {
   if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? Math.round(v) : null;
@@ -150,7 +179,7 @@ function toDateRanges(v: unknown): [string, string][] {
       range = [o.start ?? o.from, o.end ?? o.to ?? o.start ?? o.from];
     }
     if (range && typeof range[0] === 'string' && typeof range[1] === 'string'
-        && ISO.test(range[0]) && ISO.test(range[1])) {
+        && ISO.test(range[0]) && ISO.test(range[1]) && realDate(range[0]) && realDate(range[1])) {
       out.push(range[0] <= range[1] ? [range[0], range[1]] : [range[1], range[0]]);
     }
   }
@@ -170,6 +199,18 @@ function toNullableString(v: unknown): string | null {
 }
 
 const INTENTS = ['answer', 'question', 'correction', 'other'] as const;
+
+/** Keep well-formed issues only, at most 3, with short text. */
+function toIssues(v: unknown): Array<{ type: (typeof ISSUE_TYPES)[number]; detail: string; question: string }> {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap(i => {
+    if (!i || typeof i !== 'object') return [];
+    const o = i as Record<string, unknown>;
+    const type = typeof o.type === 'string' ? o.type.toLowerCase() : '';
+    if (!(ISSUE_TYPES as readonly string[]).includes(type) || typeof o.question !== 'string' || !o.question.trim()) return [];
+    return [{ type: type as (typeof ISSUE_TYPES)[number], detail: String(o.detail ?? '').slice(0, 200), question: o.question.trim().slice(0, 280) }];
+  }).slice(0, 3);
+}
 
 export function normalizeUnderstand(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
@@ -191,5 +232,6 @@ export function normalizeUnderstand(raw: unknown): unknown {
     avoid:                  toStrings(r.avoid),
     needs_followup:         toStrings(r.needs_followup),
     raw_notes:              typeof r.raw_notes === 'string' ? r.raw_notes : '',
+    issues:                 toIssues(r.issues),
   };
 }
