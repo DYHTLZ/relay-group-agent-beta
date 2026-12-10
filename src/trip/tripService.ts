@@ -247,8 +247,7 @@ export class TripServiceImpl implements TripService {
     const destinations = (hotelsData as any).destinations as Record<string, { name: string }>;
     const resolved = resolveDestination(params.destination);
     if (!resolved) {
-      const list = Object.entries(destinations).map(([c, d]) => `${d.name} (${c})`).join(', ');
-      await interaction.editReply(`Unknown destination "${params.destination}". Supported: ${list}`);
+      await interaction.editReply(`Unknown destination "${params.destination}". Start typing a city and pick one of the suggestions (${Object.keys(destinations).length} available).`);
       return;
     }
     const destination = resolved;

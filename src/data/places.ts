@@ -9,29 +9,46 @@
 import hotelsData  from '../../data/hotels.json'  with { type: 'json' };
 import flightsData from '../../data/flights.json' with { type: 'json' };
 
-const destinations = (hotelsData as any).destinations as Record<string, { name: string }>;
+const destinations = (hotelsData as any).destinations as Record<string, { name: string; aliases?: string[] }>;
 const cityAliases  = (flightsData as any).city_aliases as Record<string, string>;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // ---- Destinations -----------------------------------------------------------
 
-/** Slash-command choices, e.g. [{ name: 'Tokyo', value: 'TYO' }]. */
+/** All destinations, e.g. [{ name: 'Tokyo', value: 'TYO' }], sorted by name. */
 export function destinationChoices(): Array<{ name: string; value: string }> {
-  return Object.entries(destinations).map(([code, d]) => ({ name: d.name, value: code }));
+  return Object.entries(destinations)
+    .map(([code, d]) => ({ name: d.name, value: code }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** "tokyo", "TYO", "Los Angeles", "LA" -> destination code, or null. */
+/**
+ * Autocomplete: up to 25 destinations matching what's typed so far (name,
+ * alias or code). Names starting with the text come first.
+ */
+export function searchDestinations(query: string, limit = 25): Array<{ name: string; value: string }> {
+  const q = norm(query);
+  if (!q) return destinationChoices().slice(0, limit);
+  const scored: Array<{ c: { name: string; value: string }; rank: number }> = [];
+  for (const c of destinationChoices()) {
+    const d = destinations[c.value];
+    const names = [d.name, ...(d.aliases ?? [])].map(norm);
+    const rank = c.value.toLowerCase() === q || names.some(n => n.startsWith(q)) ? 0
+               : names.some(n => n.includes(q)) ? 1 : -1;
+    if (rank >= 0) scored.push({ c, rank });
+  }
+  return scored.sort((a, b) => a.rank - b.rank).slice(0, limit).map(x => x.c);
+}
+
+/** "tokyo", "TYO", "Los Angeles", "LA", "dc" -> destination code, or null. */
 export function resolveDestination(input: string): string | null {
   const raw = input.trim();
   if (destinations[raw.toUpperCase()]) return raw.toUpperCase();
   const t = norm(raw);
   for (const [code, d] of Object.entries(destinations)) {
-    if (norm(d.name) === t) return code;
+    if (norm(d.name) === t || (d.aliases ?? []).some(a => norm(a) === t)) return code;
   }
-  // Airport aliases that point at a destination code ("la" -> "LAX")
-  const viaAlias = cityAliases[t];
-  if (viaAlias && destinations[viaAlias]) return viaAlias;
   return null;
 }
 

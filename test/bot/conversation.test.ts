@@ -114,8 +114,8 @@ describe('DM intake conversation', () => {
 
   it('/newtrip rejects an unknown destination with the supported list', async () => {
     const svc = setup(vi.fn());
-    const { trip, createReply } = await start(svc, 'Paris');
+    const { trip, createReply } = await start(svc, 'Atlantis');
     expect(trip).toBeUndefined();
-    expect(createReply.mock.calls[0][0]).toMatch(/Unknown destination "Paris".*Tokyo \(TYO\)/);
+    expect(createReply.mock.calls[0][0]).toMatch(/Unknown destination "Atlantis".*suggestions/);
   });
 });

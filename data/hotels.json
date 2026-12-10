@@ -1,34 +1,3852 @@
 {
-  "_note": "SAMPLE DATA for the AI Builders Challenge demo. Hotel names are fictional; prices are rough estimates, not quotes.",
+  "_note": "SAMPLE DATA for the AI Builders Challenge demo. Hotel names are fictional (neighbourhoods are real); prices are rough estimates, not quotes.",
   "destinations": {
     "TYO": {
       "name": "Tokyo",
       "hotels": [
-        {"id": "tyo-01", "name": "Lantern Lane Hostel", "area": "Asakusa", "nightly_usd": 45, "per": "bed", "tags": ["budget", "traditional", "temples"], "max_guests": 1},
-        {"id": "tyo-02", "name": "Sumida Riverside Inn", "area": "Asakusa", "nightly_usd": 120, "per": "room", "tags": ["traditional", "quiet", "river"], "max_guests": 3},
-        {"id": "tyo-03", "name": "Neon Loft Shinjuku", "area": "Shinjuku", "nightly_usd": 160, "per": "room", "tags": ["nightlife", "transit-hub", "food"], "max_guests": 2},
-        {"id": "tyo-04", "name": "Kabuki Corner Apartments", "area": "Shinjuku", "nightly_usd": 290, "per": "apartment", "tags": ["nightlife", "group", "kitchen"], "max_guests": 6},
-        {"id": "tyo-05", "name": "Crossing View Hotel", "area": "Shibuya", "nightly_usd": 210, "per": "room", "tags": ["shopping", "nightlife", "central"], "max_guests": 2},
-        {"id": "tyo-06", "name": "Hachi House", "area": "Shibuya", "nightly_usd": 340, "per": "apartment", "tags": ["group", "shopping", "kitchen"], "max_guests": 5},
-        {"id": "tyo-07", "name": "Akiba Pixel Capsules", "area": "Akihabara", "nightly_usd": 38, "per": "bed", "tags": ["budget", "gaming", "anime"], "max_guests": 1},
-        {"id": "tyo-08", "name": "Ueno Park Lodge", "area": "Ueno", "nightly_usd": 95, "per": "room", "tags": ["budget", "museums", "parks"], "max_guests": 3},
-        {"id": "tyo-09", "name": "Ginza Silver Tower", "area": "Ginza", "nightly_usd": 420, "per": "room", "tags": ["luxury", "shopping", "food"], "max_guests": 2},
-        {"id": "tyo-10", "name": "Shimokita Shared House", "area": "Shimokitazawa", "nightly_usd": 260, "per": "apartment", "tags": ["group", "vintage", "music", "kitchen"], "max_guests": 6}
+        {
+          "id": "tyo-01",
+          "name": "Lantern Lane Hostel",
+          "area": "Asakusa",
+          "nightly_usd": 45,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "traditional",
+            "temples"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "tyo-02",
+          "name": "Sumida Riverside Inn",
+          "area": "Asakusa",
+          "nightly_usd": 120,
+          "per": "room",
+          "tags": [
+            "traditional",
+            "quiet",
+            "river"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "tyo-03",
+          "name": "Neon Loft Shinjuku",
+          "area": "Shinjuku",
+          "nightly_usd": 160,
+          "per": "room",
+          "tags": [
+            "nightlife",
+            "transit-hub",
+            "food"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "tyo-04",
+          "name": "Kabuki Corner Apartments",
+          "area": "Shinjuku",
+          "nightly_usd": 290,
+          "per": "apartment",
+          "tags": [
+            "nightlife",
+            "group",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "tyo-05",
+          "name": "Crossing View Hotel",
+          "area": "Shibuya",
+          "nightly_usd": 210,
+          "per": "room",
+          "tags": [
+            "shopping",
+            "nightlife",
+            "central"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "tyo-06",
+          "name": "Hachi House",
+          "area": "Shibuya",
+          "nightly_usd": 340,
+          "per": "apartment",
+          "tags": [
+            "group",
+            "shopping",
+            "kitchen"
+          ],
+          "max_guests": 5
+        },
+        {
+          "id": "tyo-07",
+          "name": "Akiba Pixel Capsules",
+          "area": "Akihabara",
+          "nightly_usd": 38,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "gaming",
+            "anime"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "tyo-08",
+          "name": "Ueno Park Lodge",
+          "area": "Ueno",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "budget",
+            "museums",
+            "parks"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "tyo-09",
+          "name": "Ginza Silver Tower",
+          "area": "Ginza",
+          "nightly_usd": 420,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "shopping",
+            "food"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "tyo-10",
+          "name": "Shimokita Shared House",
+          "area": "Shimokitazawa",
+          "nightly_usd": 260,
+          "per": "apartment",
+          "tags": [
+            "group",
+            "vintage",
+            "music",
+            "kitchen"
+          ],
+          "max_guests": 6
+        }
+      ],
+      "aliases": [
+        "tokyo"
       ]
     },
     "LAX": {
       "name": "Los Angeles",
       "hotels": [
-        {"id": "lax-01", "name": "Boardwalk Bunks", "area": "Venice", "nightly_usd": 55, "per": "bed", "tags": ["budget", "beach", "social"], "max_guests": 1},
-        {"id": "lax-02", "name": "Canal Street Cottage", "area": "Venice", "nightly_usd": 380, "per": "house", "tags": ["group", "beach", "kitchen"], "max_guests": 6},
-        {"id": "lax-03", "name": "Pier Light Motel", "area": "Santa Monica", "nightly_usd": 170, "per": "room", "tags": ["beach", "walkable"], "max_guests": 3},
-        {"id": "lax-04", "name": "Ocean Avenue Suites", "area": "Santa Monica", "nightly_usd": 330, "per": "room", "tags": ["luxury", "beach", "views"], "max_guests": 2},
-        {"id": "lax-05", "name": "Sunset Strip Studios", "area": "West Hollywood", "nightly_usd": 210, "per": "room", "tags": ["nightlife", "music", "food"], "max_guests": 2},
-        {"id": "lax-06", "name": "Hillside Palms House", "area": "Hollywood", "nightly_usd": 310, "per": "house", "tags": ["group", "hiking", "views", "kitchen"], "max_guests": 6},
-        {"id": "lax-07", "name": "Arts District Lofts", "area": "Downtown", "nightly_usd": 190, "per": "apartment", "tags": ["food", "art", "nightlife"], "max_guests": 4},
-        {"id": "lax-08", "name": "Little Tokyo Inn", "area": "Downtown", "nightly_usd": 110, "per": "room", "tags": ["budget", "food", "transit"], "max_guests": 3},
-        {"id": "lax-09", "name": "Silver Lake Bungalow", "area": "Silver Lake", "nightly_usd": 240, "per": "house", "tags": ["group", "coffee", "music", "kitchen"], "max_guests": 5},
-        {"id": "lax-10", "name": "Koreatown Corner Hotel", "area": "Koreatown", "nightly_usd": 125, "per": "room", "tags": ["budget", "food", "nightlife"], "max_guests": 2}
+        {
+          "id": "lax-01",
+          "name": "Boardwalk Bunks",
+          "area": "Venice",
+          "nightly_usd": 55,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "beach",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "lax-02",
+          "name": "Canal Street Cottage",
+          "area": "Venice",
+          "nightly_usd": 380,
+          "per": "house",
+          "tags": [
+            "group",
+            "beach",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "lax-03",
+          "name": "Pier Light Motel",
+          "area": "Santa Monica",
+          "nightly_usd": 170,
+          "per": "room",
+          "tags": [
+            "beach",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "lax-04",
+          "name": "Ocean Avenue Suites",
+          "area": "Santa Monica",
+          "nightly_usd": 330,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "beach",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "lax-05",
+          "name": "Sunset Strip Studios",
+          "area": "West Hollywood",
+          "nightly_usd": 210,
+          "per": "room",
+          "tags": [
+            "nightlife",
+            "music",
+            "food"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "lax-06",
+          "name": "Hillside Palms House",
+          "area": "Hollywood",
+          "nightly_usd": 310,
+          "per": "house",
+          "tags": [
+            "group",
+            "hiking",
+            "views",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "lax-07",
+          "name": "Arts District Lofts",
+          "area": "Downtown",
+          "nightly_usd": 190,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "art",
+            "nightlife"
+          ],
+          "max_guests": 4
+        },
+        {
+          "id": "lax-08",
+          "name": "Little Tokyo Inn",
+          "area": "Downtown",
+          "nightly_usd": 110,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "transit"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "lax-09",
+          "name": "Silver Lake Bungalow",
+          "area": "Silver Lake",
+          "nightly_usd": 240,
+          "per": "house",
+          "tags": [
+            "group",
+            "coffee",
+            "music",
+            "kitchen"
+          ],
+          "max_guests": 5
+        },
+        {
+          "id": "lax-10",
+          "name": "Koreatown Corner Hotel",
+          "area": "Koreatown",
+          "nightly_usd": 125,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 2
+        }
+      ],
+      "aliases": [
+        "los angeles",
+        "la"
+      ]
+    },
+    "WAS": {
+      "name": "Washington, D.C.",
+      "aliases": [
+        "washington",
+        "washington dc",
+        "dc",
+        "d.c."
+      ],
+      "hotels": [
+        {
+          "id": "was-01",
+          "name": "Lantern Bunkhouse U Street",
+          "area": "U Street",
+          "nightly_usd": 50,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "was-02",
+          "name": "Juniper Rooms Dupont Circle",
+          "area": "Dupont Circle",
+          "nightly_usd": 125,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "was-03",
+          "name": "Cobalt Hotel Capitol Hill",
+          "area": "Capitol Hill",
+          "nightly_usd": 210,
+          "per": "room",
+          "tags": [
+            "history",
+            "museums",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "was-04",
+          "name": "Harbor Lofts Dupont Circle",
+          "area": "Dupont Circle",
+          "nightly_usd": 365,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "was-05",
+          "name": "Meridian Grand Capitol Hill",
+          "area": "Capitol Hill",
+          "nightly_usd": 405,
+          "per": "room",
+          "tags": [
+            "history",
+            "luxury",
+            "museums",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "was-06",
+          "name": "Willow Townhouse U Street",
+          "area": "U Street",
+          "nightly_usd": 430,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BJS": {
+      "name": "Beijing",
+      "aliases": [
+        "beijing",
+        "peking"
+      ],
+      "hotels": [
+        {
+          "id": "bjs-01",
+          "name": "Willow Bunkhouse Haidian",
+          "area": "Haidian",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "parks",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "bjs-02",
+          "name": "Saffron Rooms Dongcheng",
+          "area": "Dongcheng",
+          "nightly_usd": 75,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "temples"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "bjs-03",
+          "name": "Atlas Hotel Sanlitun",
+          "area": "Sanlitun",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "food",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bjs-04",
+          "name": "Copper Lofts Dongcheng",
+          "area": "Dongcheng",
+          "nightly_usd": 225,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "temples"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "bjs-05",
+          "name": "Linden Grand Sanlitun",
+          "area": "Sanlitun",
+          "nightly_usd": 250,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bjs-06",
+          "name": "Marigold Townhouse Haidian",
+          "area": "Haidian",
+          "nightly_usd": 265,
+          "per": "house",
+          "tags": [
+            "budget",
+            "group",
+            "kitchen",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BER": {
+      "name": "Berlin",
+      "aliases": [
+        "berlin"
+      ],
+      "hotels": [
+        {
+          "id": "ber-01",
+          "name": "Marigold Bunkhouse Prenzlauer Berg",
+          "area": "Prenzlauer Berg",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "parks",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "ber-02",
+          "name": "Northstar Rooms Kreuzberg",
+          "area": "Kreuzberg",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "ber-03",
+          "name": "Lantern Hotel Mitte",
+          "area": "Mitte",
+          "nightly_usd": 160,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ber-04",
+          "name": "Juniper Lofts Kreuzberg",
+          "area": "Kreuzberg",
+          "nightly_usd": 280,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "ber-05",
+          "name": "Cobalt Grand Mitte",
+          "area": "Mitte",
+          "nightly_usd": 310,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "luxury",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ber-06",
+          "name": "Harbor Townhouse Prenzlauer Berg",
+          "area": "Prenzlauer Berg",
+          "nightly_usd": 330,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "LON": {
+      "name": "London",
+      "aliases": [
+        "london"
+      ],
+      "hotels": [
+        {
+          "id": "lon-01",
+          "name": "Harbor Bunkhouse Shoreditch",
+          "area": "Shoreditch",
+          "nightly_usd": 60,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "lon-02",
+          "name": "Meridian Rooms Soho",
+          "area": "Soho",
+          "nightly_usd": 140,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "theatre"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "lon-03",
+          "name": "Willow Hotel South Bank",
+          "area": "South Bank",
+          "nightly_usd": 240,
+          "per": "room",
+          "tags": [
+            "museums",
+            "views",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "lon-04",
+          "name": "Saffron Lofts Soho",
+          "area": "Soho",
+          "nightly_usd": 420,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "theatre"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "lon-05",
+          "name": "Atlas Grand South Bank",
+          "area": "South Bank",
+          "nightly_usd": 465,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "museums",
+            "views",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "lon-06",
+          "name": "Copper Townhouse Shoreditch",
+          "area": "Shoreditch",
+          "nightly_usd": 495,
+          "per": "house",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "DEL": {
+      "name": "New Delhi",
+      "aliases": [
+        "new delhi",
+        "delhi"
+      ],
+      "hotels": [
+        {
+          "id": "del-01",
+          "name": "Copper Bunkhouse Paharganj",
+          "area": "Paharganj",
+          "nightly_usd": 20,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "markets",
+            "social",
+            "transit-hub"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "del-02",
+          "name": "Linden Rooms Connaught Place",
+          "area": "Connaught Place",
+          "nightly_usd": 45,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "shopping"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "del-03",
+          "name": "Marigold Hotel Hauz Khas",
+          "area": "Hauz Khas",
+          "nightly_usd": 70,
+          "per": "room",
+          "tags": [
+            "food",
+            "history",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "del-04",
+          "name": "Northstar Lofts Connaught Place",
+          "area": "Connaught Place",
+          "nightly_usd": 125,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "shopping"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "del-05",
+          "name": "Lantern Grand Hauz Khas",
+          "area": "Hauz Khas",
+          "nightly_usd": 140,
+          "per": "room",
+          "tags": [
+            "food",
+            "history",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "del-06",
+          "name": "Juniper Townhouse Paharganj",
+          "area": "Paharganj",
+          "nightly_usd": 150,
+          "per": "house",
+          "tags": [
+            "budget",
+            "group",
+            "kitchen",
+            "markets",
+            "transit-hub"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "PAR": {
+      "name": "Paris",
+      "aliases": [
+        "paris"
+      ],
+      "hotels": [
+        {
+          "id": "par-01",
+          "name": "Juniper Bunkhouse Montmartre",
+          "area": "Montmartre",
+          "nightly_usd": 55,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "nightlife",
+            "social",
+            "views"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "par-02",
+          "name": "Cobalt Rooms Le Marais",
+          "area": "Le Marais",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "shopping"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "par-03",
+          "name": "Harbor Hotel Saint-Germain",
+          "area": "Saint-Germain",
+          "nightly_usd": 215,
+          "per": "room",
+          "tags": [
+            "food",
+            "museums",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "par-04",
+          "name": "Meridian Lofts Le Marais",
+          "area": "Le Marais",
+          "nightly_usd": 380,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "shopping"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "par-05",
+          "name": "Willow Grand Saint-Germain",
+          "area": "Saint-Germain",
+          "nightly_usd": 420,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "museums",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "par-06",
+          "name": "Saffron Townhouse Montmartre",
+          "area": "Montmartre",
+          "nightly_usd": 445,
+          "per": "house",
+          "tags": [
+            "art",
+            "group",
+            "kitchen",
+            "nightlife",
+            "views"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "MOW": {
+      "name": "Moscow",
+      "aliases": [
+        "moscow"
+      ],
+      "hotels": [
+        {
+          "id": "mow-01",
+          "name": "Saffron Bunkhouse Zamoskvorechye",
+          "area": "Zamoskvorechye",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "mow-02",
+          "name": "Atlas Rooms Kitay-Gorod",
+          "area": "Kitay-Gorod",
+          "nightly_usd": 75,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "history",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "mow-03",
+          "name": "Copper Hotel Arbat",
+          "area": "Arbat",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "museums",
+            "shopping",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mow-04",
+          "name": "Linden Lofts Kitay-Gorod",
+          "area": "Kitay-Gorod",
+          "nightly_usd": 225,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "group",
+            "history",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "mow-05",
+          "name": "Marigold Grand Arbat",
+          "area": "Arbat",
+          "nightly_usd": 250,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "museums",
+            "shopping",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mow-06",
+          "name": "Northstar Townhouse Zamoskvorechye",
+          "area": "Zamoskvorechye",
+          "nightly_usd": 265,
+          "per": "house",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "ROM": {
+      "name": "Rome",
+      "aliases": [
+        "rome",
+        "roma"
+      ],
+      "hotels": [
+        {
+          "id": "rom-01",
+          "name": "Northstar Bunkhouse Monti",
+          "area": "Monti",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "quiet",
+            "shopping",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "rom-02",
+          "name": "Lantern Rooms Trastevere",
+          "area": "Trastevere",
+          "nightly_usd": 100,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "rom-03",
+          "name": "Juniper Hotel Centro Storico",
+          "area": "Centro Storico",
+          "nightly_usd": 170,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "rom-04",
+          "name": "Cobalt Lofts Trastevere",
+          "area": "Trastevere",
+          "nightly_usd": 295,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "rom-05",
+          "name": "Harbor Grand Centro Storico",
+          "area": "Centro Storico",
+          "nightly_usd": 325,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "luxury",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "rom-06",
+          "name": "Meridian Townhouse Monti",
+          "area": "Monti",
+          "nightly_usd": 345,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet",
+            "shopping"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BSB": {
+      "name": "Brasília",
+      "aliases": [
+        "brasilia",
+        "brasília"
+      ],
+      "hotels": [
+        {
+          "id": "bsb-01",
+          "name": "Meridian Bunkhouse Eixo Monumental",
+          "area": "Eixo Monumental",
+          "nightly_usd": 25,
+          "per": "bed",
+          "tags": [
+            "architecture",
+            "budget",
+            "central",
+            "museums",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "bsb-02",
+          "name": "Willow Rooms Asa Sul",
+          "area": "Asa Sul",
+          "nightly_usd": 55,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "bsb-03",
+          "name": "Saffron Hotel Lago Sul",
+          "area": "Lago Sul",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "quiet",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bsb-04",
+          "name": "Atlas Lofts Asa Sul",
+          "area": "Asa Sul",
+          "nightly_usd": 170,
+          "per": "apartment",
+          "tags": [
+            "budget",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "bsb-05",
+          "name": "Copper Grand Lago Sul",
+          "area": "Lago Sul",
+          "nightly_usd": 185,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "quiet",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bsb-06",
+          "name": "Linden Townhouse Eixo Monumental",
+          "area": "Eixo Monumental",
+          "nightly_usd": 200,
+          "per": "house",
+          "tags": [
+            "architecture",
+            "central",
+            "group",
+            "kitchen",
+            "museums"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "YOW": {
+      "name": "Ottawa",
+      "aliases": [
+        "ottawa"
+      ],
+      "hotels": [
+        {
+          "id": "yow-01",
+          "name": "Linden Bunkhouse The Glebe",
+          "area": "The Glebe",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "parks",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "yow-02",
+          "name": "Marigold Rooms ByWard Market",
+          "area": "ByWard Market",
+          "nightly_usd": 100,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "markets",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "yow-03",
+          "name": "Northstar Hotel Centretown",
+          "area": "Centretown",
+          "nightly_usd": 170,
+          "per": "room",
+          "tags": [
+            "central",
+            "museums",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "yow-04",
+          "name": "Lantern Lofts ByWard Market",
+          "area": "ByWard Market",
+          "nightly_usd": 295,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "markets",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "yow-05",
+          "name": "Juniper Grand Centretown",
+          "area": "Centretown",
+          "nightly_usd": 325,
+          "per": "room",
+          "tags": [
+            "central",
+            "luxury",
+            "museums",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "yow-06",
+          "name": "Cobalt Townhouse The Glebe",
+          "area": "The Glebe",
+          "nightly_usd": 345,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "SEL": {
+      "name": "Seoul",
+      "aliases": [
+        "seoul"
+      ],
+      "hotels": [
+        {
+          "id": "sel-01",
+          "name": "Cobalt Bunkhouse Bukchon",
+          "area": "Bukchon",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "history",
+            "quiet",
+            "social",
+            "traditional"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "sel-02",
+          "name": "Harbor Rooms Hongdae",
+          "area": "Hongdae",
+          "nightly_usd": 90,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "sel-03",
+          "name": "Meridian Hotel Myeongdong",
+          "area": "Myeongdong",
+          "nightly_usd": 150,
+          "per": "room",
+          "tags": [
+            "central",
+            "food",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sel-04",
+          "name": "Willow Lofts Hongdae",
+          "area": "Hongdae",
+          "nightly_usd": 265,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "sel-05",
+          "name": "Saffron Grand Myeongdong",
+          "area": "Myeongdong",
+          "nightly_usd": 295,
+          "per": "room",
+          "tags": [
+            "central",
+            "food",
+            "luxury",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sel-06",
+          "name": "Atlas Townhouse Bukchon",
+          "area": "Bukchon",
+          "nightly_usd": 315,
+          "per": "house",
+          "tags": [
+            "group",
+            "history",
+            "kitchen",
+            "quiet",
+            "traditional"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "MEX": {
+      "name": "Mexico City",
+      "aliases": [
+        "mexico city",
+        "cdmx",
+        "ciudad de mexico"
+      ],
+      "hotels": [
+        {
+          "id": "mex-01",
+          "name": "Atlas Bunkhouse Centro Histórico",
+          "area": "Centro Histórico",
+          "nightly_usd": 25,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "history",
+            "museums",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "mex-02",
+          "name": "Copper Rooms Roma Norte",
+          "area": "Roma Norte",
+          "nightly_usd": 55,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "mex-03",
+          "name": "Linden Hotel Condesa",
+          "area": "Condesa",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "food",
+            "parks",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mex-04",
+          "name": "Marigold Lofts Roma Norte",
+          "area": "Roma Norte",
+          "nightly_usd": 170,
+          "per": "apartment",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "mex-05",
+          "name": "Northstar Grand Condesa",
+          "area": "Condesa",
+          "nightly_usd": 185,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "parks",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mex-06",
+          "name": "Lantern Townhouse Centro Histórico",
+          "area": "Centro Histórico",
+          "nightly_usd": 200,
+          "per": "house",
+          "tags": [
+            "budget",
+            "group",
+            "history",
+            "kitchen",
+            "museums"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "CBR": {
+      "name": "Canberra",
+      "aliases": [
+        "canberra"
+      ],
+      "hotels": [
+        {
+          "id": "cbr-01",
+          "name": "Lantern Bunkhouse Kingston",
+          "area": "Kingston",
+          "nightly_usd": 45,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "quiet",
+            "social",
+            "views"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "cbr-02",
+          "name": "Juniper Rooms Civic",
+          "area": "Civic",
+          "nightly_usd": 110,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "cbr-03",
+          "name": "Cobalt Hotel Braddon",
+          "area": "Braddon",
+          "nightly_usd": 185,
+          "per": "room",
+          "tags": [
+            "coffee",
+            "food",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "cbr-04",
+          "name": "Harbor Lofts Civic",
+          "area": "Civic",
+          "nightly_usd": 320,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "cbr-05",
+          "name": "Meridian Grand Braddon",
+          "area": "Braddon",
+          "nightly_usd": 355,
+          "per": "room",
+          "tags": [
+            "coffee",
+            "food",
+            "luxury",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "cbr-06",
+          "name": "Willow Townhouse Kingston",
+          "area": "Kingston",
+          "nightly_usd": 380,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet",
+            "views"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "MAD": {
+      "name": "Madrid",
+      "aliases": [
+        "madrid"
+      ],
+      "hotels": [
+        {
+          "id": "mad-01",
+          "name": "Willow Bunkhouse Salamanca",
+          "area": "Salamanca",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "luxury",
+            "quiet",
+            "shopping",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "mad-02",
+          "name": "Saffron Rooms Malasaña",
+          "area": "Malasaña",
+          "nightly_usd": 90,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "mad-03",
+          "name": "Atlas Hotel Barrio de las Letras",
+          "area": "Barrio de las Letras",
+          "nightly_usd": 150,
+          "per": "room",
+          "tags": [
+            "food",
+            "history",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mad-04",
+          "name": "Copper Lofts Malasaña",
+          "area": "Malasaña",
+          "nightly_usd": 265,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "mad-05",
+          "name": "Linden Grand Barrio de las Letras",
+          "area": "Barrio de las Letras",
+          "nightly_usd": 295,
+          "per": "room",
+          "tags": [
+            "food",
+            "history",
+            "luxury",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "mad-06",
+          "name": "Marigold Townhouse Salamanca",
+          "area": "Salamanca",
+          "nightly_usd": 315,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "luxury",
+            "quiet",
+            "shopping"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "ANK": {
+      "name": "Ankara",
+      "aliases": [
+        "ankara"
+      ],
+      "hotels": [
+        {
+          "id": "ank-01",
+          "name": "Marigold Bunkhouse Çankaya",
+          "area": "Çankaya",
+          "nightly_usd": 20,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "quiet",
+            "social",
+            "views"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "ank-02",
+          "name": "Northstar Rooms Kızılay",
+          "area": "Kızılay",
+          "nightly_usd": 50,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "ank-03",
+          "name": "Lantern Hotel Ulus",
+          "area": "Ulus",
+          "nightly_usd": 90,
+          "per": "room",
+          "tags": [
+            "history",
+            "markets",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ank-04",
+          "name": "Juniper Lofts Kızılay",
+          "area": "Kızılay",
+          "nightly_usd": 155,
+          "per": "apartment",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "group",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "ank-05",
+          "name": "Cobalt Grand Ulus",
+          "area": "Ulus",
+          "nightly_usd": 170,
+          "per": "room",
+          "tags": [
+            "history",
+            "luxury",
+            "markets",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ank-06",
+          "name": "Harbor Townhouse Çankaya",
+          "area": "Çankaya",
+          "nightly_usd": 180,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet",
+            "views"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "JKT": {
+      "name": "Jakarta",
+      "aliases": [
+        "jakarta"
+      ],
+      "hotels": [
+        {
+          "id": "jkt-01",
+          "name": "Harbor Bunkhouse Kota Tua",
+          "area": "Kota Tua",
+          "nightly_usd": 20,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "history",
+            "museums",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "jkt-02",
+          "name": "Meridian Rooms Menteng",
+          "area": "Menteng",
+          "nightly_usd": 50,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "quiet"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "jkt-03",
+          "name": "Willow Hotel Kemang",
+          "area": "Kemang",
+          "nightly_usd": 80,
+          "per": "room",
+          "tags": [
+            "art",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "jkt-04",
+          "name": "Saffron Lofts Menteng",
+          "area": "Menteng",
+          "nightly_usd": 140,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "quiet"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "jkt-05",
+          "name": "Atlas Grand Kemang",
+          "area": "Kemang",
+          "nightly_usd": 155,
+          "per": "room",
+          "tags": [
+            "art",
+            "food",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "jkt-06",
+          "name": "Copper Townhouse Kota Tua",
+          "area": "Kota Tua",
+          "nightly_usd": 165,
+          "per": "house",
+          "tags": [
+            "budget",
+            "group",
+            "history",
+            "kitchen",
+            "museums"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "AMS": {
+      "name": "Amsterdam",
+      "aliases": [
+        "amsterdam"
+      ],
+      "hotels": [
+        {
+          "id": "ams-01",
+          "name": "Copper Bunkhouse Museumkwartier",
+          "area": "Museumkwartier",
+          "nightly_usd": 55,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "luxury",
+            "museums",
+            "parks",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "ams-02",
+          "name": "Linden Rooms Jordaan",
+          "area": "Jordaan",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "ams-03",
+          "name": "Marigold Hotel De Pijp",
+          "area": "De Pijp",
+          "nightly_usd": 215,
+          "per": "room",
+          "tags": [
+            "food",
+            "markets",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ams-04",
+          "name": "Northstar Lofts Jordaan",
+          "area": "Jordaan",
+          "nightly_usd": 380,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "ams-05",
+          "name": "Lantern Grand De Pijp",
+          "area": "De Pijp",
+          "nightly_usd": 420,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "markets",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ams-06",
+          "name": "Juniper Townhouse Museumkwartier",
+          "area": "Museumkwartier",
+          "nightly_usd": 445,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "luxury",
+            "museums",
+            "parks"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "RUH": {
+      "name": "Riyadh",
+      "aliases": [
+        "riyadh"
+      ],
+      "hotels": [
+        {
+          "id": "ruh-01",
+          "name": "Juniper Bunkhouse Al Malqa",
+          "area": "Al Malqa",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "group",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "ruh-02",
+          "name": "Cobalt Rooms Olaya",
+          "area": "Olaya",
+          "nightly_usd": 90,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "shopping"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "ruh-03",
+          "name": "Harbor Hotel Diriyah",
+          "area": "Diriyah",
+          "nightly_usd": 150,
+          "per": "room",
+          "tags": [
+            "history",
+            "luxury",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ruh-04",
+          "name": "Meridian Lofts Olaya",
+          "area": "Olaya",
+          "nightly_usd": 265,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "shopping"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "ruh-05",
+          "name": "Willow Grand Diriyah",
+          "area": "Diriyah",
+          "nightly_usd": 295,
+          "per": "room",
+          "tags": [
+            "history",
+            "luxury",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ruh-06",
+          "name": "Saffron Townhouse Al Malqa",
+          "area": "Al Malqa",
+          "nightly_usd": 315,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BRN": {
+      "name": "Bern",
+      "aliases": [
+        "bern",
+        "berne"
+      ],
+      "hotels": [
+        {
+          "id": "brn-01",
+          "name": "Saffron Bunkhouse Kirchenfeld",
+          "area": "Kirchenfeld",
+          "nightly_usd": 65,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "museums",
+            "parks",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "brn-02",
+          "name": "Atlas Rooms Altstadt",
+          "area": "Altstadt",
+          "nightly_usd": 150,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "brn-03",
+          "name": "Copper Hotel Länggasse",
+          "area": "Länggasse",
+          "nightly_usd": 255,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "brn-04",
+          "name": "Linden Lofts Altstadt",
+          "area": "Altstadt",
+          "nightly_usd": 450,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "brn-05",
+          "name": "Marigold Grand Länggasse",
+          "area": "Länggasse",
+          "nightly_usd": 495,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "luxury",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "brn-06",
+          "name": "Northstar Townhouse Kirchenfeld",
+          "area": "Kirchenfeld",
+          "nightly_usd": 530,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "museums",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "WAW": {
+      "name": "Warsaw",
+      "aliases": [
+        "warsaw",
+        "warszawa"
+      ],
+      "hotels": [
+        {
+          "id": "waw-01",
+          "name": "Northstar Bunkhouse Śródmieście",
+          "area": "Śródmieście",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "waw-02",
+          "name": "Lantern Rooms Old Town",
+          "area": "Old Town",
+          "nightly_usd": 65,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "waw-03",
+          "name": "Juniper Hotel Praga",
+          "area": "Praga",
+          "nightly_usd": 110,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "waw-04",
+          "name": "Cobalt Lofts Old Town",
+          "area": "Old Town",
+          "nightly_usd": 195,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "waw-05",
+          "name": "Harbor Grand Praga",
+          "area": "Praga",
+          "nightly_usd": 215,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "waw-06",
+          "name": "Meridian Townhouse Śródmieście",
+          "area": "Śródmieście",
+          "nightly_usd": 230,
+          "per": "house",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "TPE": {
+      "name": "Taipei",
+      "aliases": [
+        "taipei"
+      ],
+      "hotels": [
+        {
+          "id": "tpe-01",
+          "name": "Meridian Bunkhouse Xinyi",
+          "area": "Xinyi",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "luxury",
+            "shopping",
+            "social",
+            "views"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "tpe-02",
+          "name": "Willow Rooms Ximending",
+          "area": "Ximending",
+          "nightly_usd": 75,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "tpe-03",
+          "name": "Saffron Hotel Da'an",
+          "area": "Da'an",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "food",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "tpe-04",
+          "name": "Atlas Lofts Ximending",
+          "area": "Ximending",
+          "nightly_usd": 225,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "tpe-05",
+          "name": "Copper Grand Da'an",
+          "area": "Da'an",
+          "nightly_usd": 250,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "tpe-06",
+          "name": "Linden Townhouse Xinyi",
+          "area": "Xinyi",
+          "nightly_usd": 265,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "luxury",
+            "shopping",
+            "views"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BRU": {
+      "name": "Brussels",
+      "aliases": [
+        "brussels",
+        "bruxelles"
+      ],
+      "hotels": [
+        {
+          "id": "bru-01",
+          "name": "Linden Bunkhouse Sablon",
+          "area": "Sablon",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "museums",
+            "quiet",
+            "shopping",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "bru-02",
+          "name": "Marigold Rooms Grand-Place",
+          "area": "Grand-Place",
+          "nightly_usd": 100,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "history"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "bru-03",
+          "name": "Northstar Hotel Ixelles",
+          "area": "Ixelles",
+          "nightly_usd": 170,
+          "per": "room",
+          "tags": [
+            "art",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bru-04",
+          "name": "Lantern Lofts Grand-Place",
+          "area": "Grand-Place",
+          "nightly_usd": 295,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "history",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "bru-05",
+          "name": "Juniper Grand Ixelles",
+          "area": "Ixelles",
+          "nightly_usd": 325,
+          "per": "room",
+          "tags": [
+            "art",
+            "food",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bru-06",
+          "name": "Cobalt Townhouse Sablon",
+          "area": "Sablon",
+          "nightly_usd": 345,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "museums",
+            "quiet",
+            "shopping"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "BUE": {
+      "name": "Buenos Aires",
+      "aliases": [
+        "buenos aires"
+      ],
+      "hotels": [
+        {
+          "id": "bue-01",
+          "name": "Cobalt Bunkhouse Recoleta",
+          "area": "Recoleta",
+          "nightly_usd": 25,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "luxury",
+            "museums",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "bue-02",
+          "name": "Harbor Rooms Palermo",
+          "area": "Palermo",
+          "nightly_usd": 55,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "parks"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "bue-03",
+          "name": "Meridian Hotel San Telmo",
+          "area": "San Telmo",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "history",
+            "markets",
+            "music"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bue-04",
+          "name": "Willow Lofts Palermo",
+          "area": "Palermo",
+          "nightly_usd": 170,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "parks"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "bue-05",
+          "name": "Saffron Grand San Telmo",
+          "area": "San Telmo",
+          "nightly_usd": 185,
+          "per": "room",
+          "tags": [
+            "history",
+            "luxury",
+            "markets",
+            "music"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "bue-06",
+          "name": "Atlas Townhouse Recoleta",
+          "area": "Recoleta",
+          "nightly_usd": 200,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "luxury",
+            "museums",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "JRS": {
+      "name": "Jerusalem",
+      "aliases": [
+        "jerusalem"
+      ],
+      "hotels": [
+        {
+          "id": "jrs-01",
+          "name": "Atlas Bunkhouse City Center",
+          "area": "City Center",
+          "nightly_usd": 50,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "markets",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "jrs-02",
+          "name": "Copper Rooms Old City",
+          "area": "Old City",
+          "nightly_usd": 120,
+          "per": "room",
+          "tags": [
+            "budget",
+            "history",
+            "temples",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "jrs-03",
+          "name": "Linden Hotel German Colony",
+          "area": "German Colony",
+          "nightly_usd": 200,
+          "per": "room",
+          "tags": [
+            "food",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "jrs-04",
+          "name": "Marigold Lofts Old City",
+          "area": "Old City",
+          "nightly_usd": 350,
+          "per": "apartment",
+          "tags": [
+            "group",
+            "history",
+            "kitchen",
+            "temples",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "jrs-05",
+          "name": "Northstar Grand German Colony",
+          "area": "German Colony",
+          "nightly_usd": 390,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "jrs-06",
+          "name": "Lantern Townhouse City Center",
+          "area": "City Center",
+          "nightly_usd": 410,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "markets",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "STO": {
+      "name": "Stockholm",
+      "aliases": [
+        "stockholm"
+      ],
+      "hotels": [
+        {
+          "id": "sto-01",
+          "name": "Lantern Bunkhouse Östermalm",
+          "area": "Östermalm",
+          "nightly_usd": 50,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "luxury",
+            "shopping",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "sto-02",
+          "name": "Juniper Rooms Södermalm",
+          "area": "Södermalm",
+          "nightly_usd": 115,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "nightlife",
+            "views"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "sto-03",
+          "name": "Cobalt Hotel Gamla Stan",
+          "area": "Gamla Stan",
+          "nightly_usd": 190,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sto-04",
+          "name": "Harbor Lofts Södermalm",
+          "area": "Södermalm",
+          "nightly_usd": 335,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "nightlife",
+            "views"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "sto-05",
+          "name": "Meridian Grand Gamla Stan",
+          "area": "Gamla Stan",
+          "nightly_usd": 370,
+          "per": "room",
+          "tags": [
+            "central",
+            "history",
+            "luxury",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sto-06",
+          "name": "Willow Townhouse Östermalm",
+          "area": "Östermalm",
+          "nightly_usd": 395,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "luxury",
+            "shopping"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "DUB": {
+      "name": "Dublin",
+      "aliases": [
+        "dublin"
+      ],
+      "hotels": [
+        {
+          "id": "dub-01",
+          "name": "Willow Bunkhouse Smithfield",
+          "area": "Smithfield",
+          "nightly_usd": 50,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "dub-02",
+          "name": "Saffron Rooms Temple Bar",
+          "area": "Temple Bar",
+          "nightly_usd": 125,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "dub-03",
+          "name": "Atlas Hotel Portobello",
+          "area": "Portobello",
+          "nightly_usd": 210,
+          "per": "room",
+          "tags": [
+            "food",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "dub-04",
+          "name": "Copper Lofts Temple Bar",
+          "area": "Temple Bar",
+          "nightly_usd": 365,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "dub-05",
+          "name": "Linden Grand Portobello",
+          "area": "Portobello",
+          "nightly_usd": 405,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "dub-06",
+          "name": "Marigold Townhouse Smithfield",
+          "area": "Smithfield",
+          "nightly_usd": 430,
+          "per": "house",
+          "tags": [
+            "budget",
+            "food",
+            "group",
+            "history",
+            "kitchen"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "SIN": {
+      "name": "Singapore",
+      "aliases": [
+        "singapore"
+      ],
+      "hotels": [
+        {
+          "id": "sin-01",
+          "name": "Marigold Bunkhouse Tiong Bahru",
+          "area": "Tiong Bahru",
+          "nightly_usd": 55,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "coffee",
+            "food",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "sin-02",
+          "name": "Northstar Rooms Chinatown",
+          "area": "Chinatown",
+          "nightly_usd": 135,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "sin-03",
+          "name": "Lantern Hotel Marina Bay",
+          "area": "Marina Bay",
+          "nightly_usd": 225,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "shopping",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sin-04",
+          "name": "Juniper Lofts Chinatown",
+          "area": "Chinatown",
+          "nightly_usd": 390,
+          "per": "apartment",
+          "tags": [
+            "budget",
+            "food",
+            "group",
+            "history",
+            "kitchen"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "sin-05",
+          "name": "Cobalt Grand Marina Bay",
+          "area": "Marina Bay",
+          "nightly_usd": 435,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "shopping",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sin-06",
+          "name": "Harbor Townhouse Tiong Bahru",
+          "area": "Tiong Bahru",
+          "nightly_usd": 460,
+          "per": "house",
+          "tags": [
+            "coffee",
+            "food",
+            "group",
+            "kitchen",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "AUH": {
+      "name": "Abu Dhabi",
+      "aliases": [
+        "abu dhabi"
+      ],
+      "hotels": [
+        {
+          "id": "auh-01",
+          "name": "Harbor Bunkhouse Al Zahiyah",
+          "area": "Al Zahiyah",
+          "nightly_usd": 45,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "auh-02",
+          "name": "Meridian Rooms Corniche",
+          "area": "Corniche",
+          "nightly_usd": 105,
+          "per": "room",
+          "tags": [
+            "beach",
+            "budget",
+            "views",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "auh-03",
+          "name": "Willow Hotel Saadiyat Island",
+          "area": "Saadiyat Island",
+          "nightly_usd": 175,
+          "per": "room",
+          "tags": [
+            "beach",
+            "luxury",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "auh-04",
+          "name": "Saffron Lofts Corniche",
+          "area": "Corniche",
+          "nightly_usd": 310,
+          "per": "apartment",
+          "tags": [
+            "beach",
+            "group",
+            "kitchen",
+            "views",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "auh-05",
+          "name": "Atlas Grand Saadiyat Island",
+          "area": "Saadiyat Island",
+          "nightly_usd": 340,
+          "per": "room",
+          "tags": [
+            "beach",
+            "luxury",
+            "museums"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "auh-06",
+          "name": "Copper Townhouse Al Zahiyah",
+          "area": "Al Zahiyah",
+          "nightly_usd": 365,
+          "per": "house",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "group",
+            "kitchen"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "OSL": {
+      "name": "Oslo",
+      "aliases": [
+        "oslo"
+      ],
+      "hotels": [
+        {
+          "id": "osl-01",
+          "name": "Copper Bunkhouse Gamle Oslo",
+          "area": "Gamle Oslo",
+          "nightly_usd": 55,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "history",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "osl-02",
+          "name": "Linden Rooms Grünerløkka",
+          "area": "Grünerløkka",
+          "nightly_usd": 135,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "osl-03",
+          "name": "Marigold Hotel Aker Brygge",
+          "area": "Aker Brygge",
+          "nightly_usd": 225,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "osl-04",
+          "name": "Northstar Lofts Grünerløkka",
+          "area": "Grünerløkka",
+          "nightly_usd": 390,
+          "per": "apartment",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "osl-05",
+          "name": "Lantern Grand Aker Brygge",
+          "area": "Aker Brygge",
+          "nightly_usd": 435,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "views"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "osl-06",
+          "name": "Juniper Townhouse Gamle Oslo",
+          "area": "Gamle Oslo",
+          "nightly_usd": 460,
+          "per": "house",
+          "tags": [
+            "budget",
+            "group",
+            "history",
+            "kitchen",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "NYC": {
+      "name": "New York City",
+      "aliases": [
+        "new york",
+        "new york city",
+        "nyc",
+        "manhattan"
+      ],
+      "hotels": [
+        {
+          "id": "nyc-01",
+          "name": "Juniper Bunkhouse Williamsburg",
+          "area": "Williamsburg",
+          "nightly_usd": 60,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "nyc-02",
+          "name": "Cobalt Rooms Lower East Side",
+          "area": "Lower East Side",
+          "nightly_usd": 140,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "nyc-03",
+          "name": "Harbor Hotel Midtown",
+          "area": "Midtown",
+          "nightly_usd": 240,
+          "per": "room",
+          "tags": [
+            "central",
+            "shopping",
+            "theatre"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "nyc-04",
+          "name": "Meridian Lofts Lower East Side",
+          "area": "Lower East Side",
+          "nightly_usd": 420,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "nyc-05",
+          "name": "Willow Grand Midtown",
+          "area": "Midtown",
+          "nightly_usd": 465,
+          "per": "room",
+          "tags": [
+            "central",
+            "luxury",
+            "shopping",
+            "theatre"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "nyc-06",
+          "name": "Saffron Townhouse Williamsburg",
+          "area": "Williamsburg",
+          "nightly_usd": 495,
+          "per": "house",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "CHI": {
+      "name": "Chicago",
+      "aliases": [
+        "chicago"
+      ],
+      "hotels": [
+        {
+          "id": "chi-01",
+          "name": "Saffron Bunkhouse South Loop",
+          "area": "South Loop",
+          "nightly_usd": 45,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "museums",
+            "parks",
+            "social",
+            "views"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "chi-02",
+          "name": "Atlas Rooms River North",
+          "area": "River North",
+          "nightly_usd": 105,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "chi-03",
+          "name": "Copper Hotel Wicker Park",
+          "area": "Wicker Park",
+          "nightly_usd": 175,
+          "per": "room",
+          "tags": [
+            "food",
+            "music",
+            "vintage"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "chi-04",
+          "name": "Linden Lofts River North",
+          "area": "River North",
+          "nightly_usd": 310,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "chi-05",
+          "name": "Marigold Grand Wicker Park",
+          "area": "Wicker Park",
+          "nightly_usd": 340,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "music",
+            "vintage"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "chi-06",
+          "name": "Northstar Townhouse South Loop",
+          "area": "South Loop",
+          "nightly_usd": 365,
+          "per": "house",
+          "tags": [
+            "group",
+            "kitchen",
+            "museums",
+            "parks",
+            "views"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "HOU": {
+      "name": "Houston",
+      "aliases": [
+        "houston"
+      ],
+      "hotels": [
+        {
+          "id": "hou-01",
+          "name": "Northstar Bunkhouse Downtown",
+          "area": "Downtown",
+          "nightly_usd": 35,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "social",
+            "sports"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "hou-02",
+          "name": "Lantern Rooms Montrose",
+          "area": "Montrose",
+          "nightly_usd": 80,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "hou-03",
+          "name": "Juniper Hotel Museum District",
+          "area": "Museum District",
+          "nightly_usd": 135,
+          "per": "room",
+          "tags": [
+            "museums",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "hou-04",
+          "name": "Cobalt Lofts Montrose",
+          "area": "Montrose",
+          "nightly_usd": 240,
+          "per": "apartment",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "hou-05",
+          "name": "Harbor Grand Museum District",
+          "area": "Museum District",
+          "nightly_usd": 265,
+          "per": "room",
+          "tags": [
+            "luxury",
+            "museums",
+            "parks",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "hou-06",
+          "name": "Meridian Townhouse Downtown",
+          "area": "Downtown",
+          "nightly_usd": 280,
+          "per": "house",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "sports"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "PHX": {
+      "name": "Phoenix",
+      "aliases": [
+        "phoenix"
+      ],
+      "hotels": [
+        {
+          "id": "phx-01",
+          "name": "Meridian Bunkhouse Downtown",
+          "area": "Downtown",
+          "nightly_usd": 35,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "central",
+            "social",
+            "sports"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "phx-02",
+          "name": "Willow Rooms Roosevelt Row",
+          "area": "Roosevelt Row",
+          "nightly_usd": 80,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "phx-03",
+          "name": "Saffron Hotel Arcadia",
+          "area": "Arcadia",
+          "nightly_usd": 135,
+          "per": "room",
+          "tags": [
+            "food",
+            "hiking",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "phx-04",
+          "name": "Atlas Lofts Roosevelt Row",
+          "area": "Roosevelt Row",
+          "nightly_usd": 240,
+          "per": "apartment",
+          "tags": [
+            "art",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "phx-05",
+          "name": "Copper Grand Arcadia",
+          "area": "Arcadia",
+          "nightly_usd": 265,
+          "per": "room",
+          "tags": [
+            "food",
+            "hiking",
+            "luxury",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "phx-06",
+          "name": "Linden Townhouse Downtown",
+          "area": "Downtown",
+          "nightly_usd": 280,
+          "per": "house",
+          "tags": [
+            "budget",
+            "central",
+            "group",
+            "kitchen",
+            "sports"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "PHL": {
+      "name": "Philadelphia",
+      "aliases": [
+        "philadelphia",
+        "philly"
+      ],
+      "hotels": [
+        {
+          "id": "phl-01",
+          "name": "Linden Bunkhouse Fishtown",
+          "area": "Fishtown",
+          "nightly_usd": 40,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "phl-02",
+          "name": "Marigold Rooms Old City",
+          "area": "Old City",
+          "nightly_usd": 95,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "phl-03",
+          "name": "Northstar Hotel Rittenhouse",
+          "area": "Rittenhouse",
+          "nightly_usd": 160,
+          "per": "room",
+          "tags": [
+            "food",
+            "parks",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "phl-04",
+          "name": "Lantern Lofts Old City",
+          "area": "Old City",
+          "nightly_usd": 280,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "phl-05",
+          "name": "Juniper Grand Rittenhouse",
+          "area": "Rittenhouse",
+          "nightly_usd": 310,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "parks",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "phl-06",
+          "name": "Cobalt Townhouse Fishtown",
+          "area": "Fishtown",
+          "nightly_usd": 330,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "SAT": {
+      "name": "San Antonio",
+      "aliases": [
+        "san antonio"
+      ],
+      "hotels": [
+        {
+          "id": "sat-01",
+          "name": "Cobalt Bunkhouse Southtown",
+          "area": "Southtown",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "nightlife",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "sat-02",
+          "name": "Harbor Rooms River Walk",
+          "area": "River Walk",
+          "nightly_usd": 70,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "walkable"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "sat-03",
+          "name": "Meridian Hotel Pearl District",
+          "area": "Pearl District",
+          "nightly_usd": 120,
+          "per": "room",
+          "tags": [
+            "food",
+            "markets",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sat-04",
+          "name": "Willow Lofts River Walk",
+          "area": "River Walk",
+          "nightly_usd": 210,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "walkable"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "sat-05",
+          "name": "Saffron Grand Pearl District",
+          "area": "Pearl District",
+          "nightly_usd": 230,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "markets",
+            "quiet"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "sat-06",
+          "name": "Atlas Townhouse Southtown",
+          "area": "Southtown",
+          "nightly_usd": 250,
+          "per": "house",
+          "tags": [
+            "art",
+            "budget",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "SAN": {
+      "name": "San Diego",
+      "aliases": [
+        "san diego"
+      ],
+      "hotels": [
+        {
+          "id": "san-01",
+          "name": "Atlas Bunkhouse North Park",
+          "area": "North Park",
+          "nightly_usd": 45,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "music",
+            "quiet",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "san-02",
+          "name": "Copper Rooms Gaslamp Quarter",
+          "area": "Gaslamp Quarter",
+          "nightly_usd": 105,
+          "per": "room",
+          "tags": [
+            "budget",
+            "central",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "san-03",
+          "name": "Linden Hotel Pacific Beach",
+          "area": "Pacific Beach",
+          "nightly_usd": 175,
+          "per": "room",
+          "tags": [
+            "beach",
+            "budget",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "san-04",
+          "name": "Marigold Lofts Gaslamp Quarter",
+          "area": "Gaslamp Quarter",
+          "nightly_usd": 310,
+          "per": "apartment",
+          "tags": [
+            "central",
+            "food",
+            "group",
+            "kitchen",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "san-05",
+          "name": "Northstar Grand Pacific Beach",
+          "area": "Pacific Beach",
+          "nightly_usd": 340,
+          "per": "room",
+          "tags": [
+            "beach",
+            "budget",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "san-06",
+          "name": "Lantern Townhouse North Park",
+          "area": "North Park",
+          "nightly_usd": 365,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "music",
+            "quiet"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "DAL": {
+      "name": "Dallas",
+      "aliases": [
+        "dallas"
+      ],
+      "hotels": [
+        {
+          "id": "dal-01",
+          "name": "Lantern Bunkhouse Bishop Arts",
+          "area": "Bishop Arts",
+          "nightly_usd": 35,
+          "per": "bed",
+          "tags": [
+            "budget",
+            "food",
+            "quiet",
+            "social",
+            "walkable"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "dal-02",
+          "name": "Juniper Rooms Deep Ellum",
+          "area": "Deep Ellum",
+          "nightly_usd": 85,
+          "per": "room",
+          "tags": [
+            "art",
+            "budget",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "dal-03",
+          "name": "Cobalt Hotel Uptown",
+          "area": "Uptown",
+          "nightly_usd": 145,
+          "per": "room",
+          "tags": [
+            "food",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "dal-04",
+          "name": "Harbor Lofts Deep Ellum",
+          "area": "Deep Ellum",
+          "nightly_usd": 250,
+          "per": "apartment",
+          "tags": [
+            "art",
+            "group",
+            "kitchen",
+            "music",
+            "nightlife"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "dal-05",
+          "name": "Meridian Grand Uptown",
+          "area": "Uptown",
+          "nightly_usd": 280,
+          "per": "room",
+          "tags": [
+            "food",
+            "luxury",
+            "nightlife",
+            "shopping"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "dal-06",
+          "name": "Willow Townhouse Bishop Arts",
+          "area": "Bishop Arts",
+          "nightly_usd": 295,
+          "per": "house",
+          "tags": [
+            "food",
+            "group",
+            "kitchen",
+            "quiet",
+            "walkable"
+          ],
+          "max_guests": 5
+        }
+      ]
+    },
+    "FTW": {
+      "name": "Fort Worth",
+      "aliases": [
+        "fort worth"
+      ],
+      "hotels": [
+        {
+          "id": "ftw-01",
+          "name": "Willow Bunkhouse Near Southside",
+          "area": "Near Southside",
+          "nightly_usd": 30,
+          "per": "bed",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "social"
+          ],
+          "max_guests": 1
+        },
+        {
+          "id": "ftw-02",
+          "name": "Saffron Rooms Stockyards",
+          "area": "Stockyards",
+          "nightly_usd": 75,
+          "per": "room",
+          "tags": [
+            "budget",
+            "food",
+            "history",
+            "music"
+          ],
+          "max_guests": 3
+        },
+        {
+          "id": "ftw-03",
+          "name": "Atlas Hotel Sundance Square",
+          "area": "Sundance Square",
+          "nightly_usd": 130,
+          "per": "room",
+          "tags": [
+            "central",
+            "food",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ftw-04",
+          "name": "Copper Lofts Stockyards",
+          "area": "Stockyards",
+          "nightly_usd": 225,
+          "per": "apartment",
+          "tags": [
+            "food",
+            "group",
+            "history",
+            "kitchen",
+            "music"
+          ],
+          "max_guests": 6
+        },
+        {
+          "id": "ftw-05",
+          "name": "Linden Grand Sundance Square",
+          "area": "Sundance Square",
+          "nightly_usd": 250,
+          "per": "room",
+          "tags": [
+            "central",
+            "food",
+            "luxury",
+            "nightlife"
+          ],
+          "max_guests": 2
+        },
+        {
+          "id": "ftw-06",
+          "name": "Marigold Townhouse Near Southside",
+          "area": "Near Southside",
+          "nightly_usd": 265,
+          "per": "house",
+          "tags": [
+            "art",
+            "budget",
+            "food",
+            "group",
+            "kitchen"
+          ],
+          "max_guests": 5
+        }
       ]
     }
   }

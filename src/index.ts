@@ -160,6 +160,16 @@ function restoreSchedules(): void {
 }
 
 client.on(Events.InteractionCreate, async (interaction: Interaction) => {
+  // Destination suggestions while typing; must answer fast and never reply twice
+  if (interaction.isAutocomplete()) {
+    try {
+      if (interaction.commandName === 'newtrip') await newtripCmd.autocomplete(interaction);
+      else if (interaction.commandName === 'demo') await demoCmd.autocomplete(interaction);
+    } catch (err) {
+      console.error('[Bot] Autocomplete error:', err);
+    }
+    return;
+  }
   try {
     if (interaction.isChatInputCommand()) {
       switch (interaction.commandName) {

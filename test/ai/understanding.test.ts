@@ -33,7 +33,7 @@ describe('places', () => {
     expect(resolveDestination('tokyo')).toBe('TYO');
     expect(resolveDestination('Los Angeles')).toBe('LAX');
     expect(resolveDestination('la')).toBe('LAX');
-    expect(resolveDestination('Paris')).toBeNull();
+    expect(resolveDestination('Atlantis')).toBeNull();
   });
 });
 

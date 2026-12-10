@@ -1,9 +1,10 @@
 import {
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
+  type AutocompleteInteraction,
 } from 'discord.js';
 import type { TripService } from '../../trip/tripService.js';
-import { destinationChoices } from '../../data/places.js';
+import { searchDestinations } from '../../data/places.js';
 
 export const data = new SlashCommandBuilder()
   .setName('newtrip')
@@ -12,7 +13,7 @@ export const data = new SlashCommandBuilder()
     opt.setName('destination')
       .setDescription('Where the group is going')
       .setRequired(true)
-      .addChoices(...destinationChoices()),
+      .setAutocomplete(true),
   )
   .addStringOption(opt =>
     opt.setName('dates')
@@ -49,4 +50,10 @@ export async function execute(
     deadlineStr,
     interaction,
   });
+}
+
+/** Suggest destinations as the user types (Discord allows 25 at a time). */
+export async function autocomplete(interaction: AutocompleteInteraction): Promise<void> {
+  const typed = interaction.options.getFocused();
+  await interaction.respond(searchDestinations(String(typed)));
 }

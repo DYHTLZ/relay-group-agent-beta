@@ -195,3 +195,18 @@ entry below says so.
     `.env` file; `Dockerfile` and `railway.json` added; `npm run eval` uses whichever provider is
     configured.
   - New tests in `test/ai/claude.test.ts`. 147 tests passing.
+
+### 2026-12-09 · Data · 40 destinations (Claude)
+- **Tool:** Claude
+- **What changed:**
+  - Destinations grew from 2 to 40: the capitals of the 30 largest economies (IMF 2026 nominal
+    GDP ranking) and the 10 most populous US cities (Census Bureau, July 2025 estimates).
+  - Each new destination has six fictional sample stays in real neighbourhoods (hostel bed to
+    group house, priced by a rough cost-of-living factor) and estimated round-trip fares from
+    every home airport, worked out from great-circle distance. All clearly labelled as sample data.
+  - Home airports grew from 8 to 15 (added Houston, Phoenix, Philadelphia, San Antonio, San Diego,
+    Dallas–Fort Worth, Washington); flying "home" costs $0.
+  - Discord allows at most 25 choices in a slash-command list, so `/newtrip` and `/demo` now
+    suggest destinations as you type (names, aliases like "dc" or "cdmx", or codes).
+  - New tests, including a full solo `/demo` run in every one of the 40 destinations.
+    194 tests passing.

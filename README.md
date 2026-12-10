@@ -10,7 +10,7 @@ Built for the IBM AI Builders Challenge (Wildcard). Runs on Railway using the Cl
 ## Try it
 
 1. Join the demo server: **[invite link: add before submitting]**
-2. In `#trip-planning`, run **`/demo`** and pick a destination. Four sample travellers have
+2. In `#trip-planning`, run **`/demo`** and start typing a destination (40 cities: world capitals and big US cities). Four sample travellers have
    already answered.
 3. Press **Join trip**, answer the bot in your DMs (for example: *"flying from chicago, around
    1500, can't do christmas eve"*).
@@ -83,7 +83,7 @@ src/ai/         Granite via Ollama: prompts, JSON schemas, validation, date rule
 src/scoring/    dates and budgets (pure functions)
 src/data/       place names -> codes
 src/db/         SQLite schema and queries
-data/           sample hotels and flight prices (fictional, for the demo)
+data/           sample hotels and flight prices for 40 destinations (fictional, for the demo)
 docs/           spec and development log
 ```
 
