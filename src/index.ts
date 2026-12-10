@@ -6,15 +6,15 @@
  */
 
 import { REST, Routes, Events, type Interaction, type Message } from 'discord.js';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 
 import { initDb } from './db/database.js';
 import { getTripsNeedingSchedule } from './db/queries/trips.js';
 import { createClient } from './bot/client.js';
 import { TripServiceImpl, VOTE_WINDOW_MS } from './trip/tripService.js';
 import { Scheduler } from './scheduler/scheduler.js';
-import { createLLM } from './ai/ollama.js';
+import { createLLM } from './ai/index.js';
 
 import * as newtripCmd  from './bot/commands/newtrip.js';
 import * as statusCmd   from './bot/commands/status.js';
@@ -81,7 +81,11 @@ const GUILD_ID  = process.env.DISCORD_GUILD_ID!;
 // Initialise services
 // ---------------------------------------------------------------------------
 
-initDb();
+// On Railway, point DATABASE_PATH at a mounted volume (e.g. /data/relay.db) so trips survive redeploys
+const dbPath = process.env.DATABASE_PATH || 'relay.db';
+try { mkdirSync(dirname(dbPath), { recursive: true }); } catch {}
+initDb(dbPath);
+console.log(`[DB] Using ${dbPath}`);
 
 const client    = createClient();
 const llm       = createLLM();

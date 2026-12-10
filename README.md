@@ -5,7 +5,7 @@ for their real constraints (home city, budget, dates they can't do), finds what 
 offers 2–3 options with honest trade-offs, runs the vote, and hands back a mock booking quote.
 The group only ever sees shared outcomes, never who said what.
 
-Built for the IBM AI Builders Challenge (Wildcard). Runs IBM Granite locally through Ollama.
+Built for the IBM AI Builders Challenge (Wildcard). Runs on Railway using the Claude API; it can also run IBM Granite locally through Ollama.
 
 ## Try it
 
@@ -50,15 +50,22 @@ go by DM.
 
 ## Run it yourself
 
-Requirements: Node.js 22 or newer, [Ollama](https://ollama.com) with a Granite model, and a
-Discord bot (token, application ID, server ID).
+Requirements: Node.js 22 or newer, a Discord bot (token, application ID, server ID), and either
+a Claude API key or [Ollama](https://ollama.com) with a Granite model.
 
 ```bash
-ollama pull granite3.3:8b
 npm install
-cp .env.example .env        # then fill in the three Discord values
+cp .env.example .env        # fill in the Discord values and ANTHROPIC_API_KEY
 npm run dev                 # development, restarts on file changes
 ```
+
+### Deploy on Railway
+
+1. New Project → Deploy from GitHub repo → pick this repo. Railway builds the `Dockerfile`.
+2. Variables: `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `ANTHROPIC_API_KEY`,
+   and `DATABASE_PATH=/data/relay.db`.
+3. Add a Volume mounted at `/data`, so trips survive redeploys.
+4. The bot needs no public URL. Logs should show `Claude API ready` and `Logged in as …`.
 
 | Script | Purpose |
 | --- | --- |

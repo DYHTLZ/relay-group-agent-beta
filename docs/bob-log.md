@@ -135,7 +135,7 @@ entry below says so.
   - Which answers are still missing is now decided by code, not the model.
   - New tests feed Granite's actual wrong answers through the fixes, plus 8 phrasings that were
     not in the eval, to check the rules aren't only fitted to those 10 messages. 130 tests passing.
-- **Next:** re-run `npm run eval` and record the new score. (New score 48/48, all passed.)
+- **Next:** re-run `npm run eval` and record the new score.
 
 ### 2026-11-28 · M3 · Dates for everyone, live vote count, vote reminders (Claude)
 - **Tool:** Claude
@@ -178,3 +178,20 @@ entry below says so.
   - **README** rewritten for judges: how to try it, how the AI is used, how to run it.
   - New tests in `test/trip/demo-and-endtrip.test.ts`, including a full solo demo run.
     143 tests passing.
+
+### 2026-12-09 · Hosting · Claude API and Railway (Claude)
+- **Tool:** Claude
+- **Why:** Running Ollama on a team laptop through judging (Dec 11–18) was fragile. The bot now
+  runs in the cloud on Railway and uses the Claude API for the AI steps.
+- **What changed:**
+  - New `src/ai/claude.ts`: the same three AI jobs (read a message, write option trade-offs,
+    write a message) through the Claude API. Each call forces one tool whose input schema is the
+    exact answer format, so replies are always structured.
+  - All the existing checks still run on every answer, whichever provider: validation, airport
+    codes, the date rules and missing-answer logic (moved to `src/ai/postprocess.ts`).
+  - `src/ai/index.ts` picks the provider: Claude when `ANTHROPIC_API_KEY` is set, Ollama with
+    `LLM_PROVIDER=ollama`. Default model `claude-haiku-5-5`, changeable with `CLAUDE_MODEL`.
+  - `DATABASE_PATH` lets the SQLite file live on a Railway volume; `npm start` no longer needs a
+    `.env` file; `Dockerfile` and `railway.json` added; `npm run eval` uses whichever provider is
+    configured.
+  - New tests in `test/ai/claude.test.ts`. 147 tests passing.

@@ -14,7 +14,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { OllamaLLM, readEnv } from '../src/ai/ollama.js';
+import { readEnv } from '../src/ai/ollama.js';
+import { createLLM } from '../src/ai/index.js';
 import { airportList } from '../src/data/places.js';
 import type { UnderstandResult } from '../src/ai/schemas.js';
 
@@ -52,7 +53,7 @@ const OLLAMA_BASE_URL = (readEnv('OLLAMA_BASE_URL', 'OLLAMA_URL') ?? 'http://loc
 const OLLAMA_MODEL    = readEnv('OLLAMA_MODEL') ?? 'granite3.3:8b';
 const LLM_TIMEOUT_MS  = Number(readEnv('LLM_TIMEOUT_MS') ?? 30_000);
 
-const llm = new OllamaLLM(OLLAMA_BASE_URL, OLLAMA_MODEL, LLM_TIMEOUT_MS);
+const llm = createLLM();   // Claude or Ollama, from .env
 
 // ---------------------------------------------------------------------------
 // Field checker
@@ -118,7 +119,7 @@ let totalPass = 0;
 let totalFail = 0;
 let totalError = 0;
 
-console.log(`\n${BOLD}eval-understand — ${OLLAMA_MODEL} @ ${OLLAMA_BASE_URL}${RESET}\n`);
+console.log(`\n${BOLD}eval-understand${RESET}\n`);
 console.log(`Running ${fixtures.cases.length} cases...\n`);
 const started = Date.now();
 
