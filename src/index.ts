@@ -205,9 +205,22 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
   }
 });
 
+/** Reply when someone talks to the bot in a channel instead of by DM. */
+const CHANNEL_HINT =
+  "I keep everyone's answers private, so I only read **direct messages**. " +
+  'Press **Join trip** on the trip card (or run /demo to try it), then answer me in your DMs.';
+
 client.on(Events.MessageCreate, async (message: Message) => {
-  // Only handle DMs
-  if (!message.channel.isDMBased()) return;
+  // In a server channel, only answer an @mention, pointing people to their DMs
+  if (!message.channel.isDMBased()) {
+    if (message.author.bot || !client.user || !message.mentions.users.has(client.user.id)) return;
+    try {
+      await message.reply(CHANNEL_HINT);
+    } catch (err) {
+      console.error('[Bot] Could not reply to a mention:', err);
+    }
+    return;
+  }
   try {
     await handleDmMessage(message, tripService);
   } catch (err) {

@@ -210,3 +210,11 @@ entry below says so.
     suggest destinations as you type (names, aliases like "dc" or "cdmx", or codes).
   - New tests, including a full solo `/demo` run in every one of the 40 destinations.
     194 tests passing.
+
+### 2026-12-09 · Fix · Silent bot in channels (Claude)
+- **Tool:** Claude
+- **Problem found in testing:** typing an answer in the trip channel got no reply.
+- **Cause:** by design the bot only reads DMs (it doesn't use Discord's privileged Message Content
+  intent), so channel messages never reached it and it stayed silent.
+- **What changed:** if someone @mentions the bot in a channel, it now replies that answers are
+  private and go by DM, and how to join. Everything else in channels is still ignored.

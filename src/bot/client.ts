@@ -25,6 +25,10 @@ export function createClient(): Client {
     intents: [
       GatewayIntentBits.Guilds,
       GatewayIntentBits.DirectMessages,
+      // Channel messages arrive with empty text without the privileged
+      // Message Content intent, except ones that @mention the bot. We only
+      // use them to point people to their DMs.
+      GatewayIntentBits.GuildMessages,
     ],
     partials: [Partials.Channel],
   });
